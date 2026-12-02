@@ -1,0 +1,11 @@
+{
+  "source_records": 8781,
+  "remark_nonempty_records": 2682,
+  "remark_and_image_records": 2585,
+  "selected_records": 150,
+  "images_downloaded": 6,
+  "images_failed": 0,
+  "failed_images": [],
+  "output_json": "animal_data_150.json",
+  "image_directory": "animal_images"
+}

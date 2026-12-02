@@ -1,0 +1,138 @@
+{
+  "checks": [
+    {
+      "name": "資料與照片150筆",
+      "pass": true
+    },
+    {
+      "name": "貓候選59筆",
+      "pass": true
+    },
+    {
+      "name": "狗候選90筆",
+      "pass": true
+    },
+    {
+      "name": "兩種149筆",
+      "pass": true
+    },
+    {
+      "name": "未知照護不能滿分",
+      "pass": true
+    },
+    {
+      "name": "完整照護符合",
+      "pass": true
+    },
+    {
+      "name": "安靜偏好不作硬限制",
+      "pass": true
+    },
+    {
+      "name": "離家超過耐受",
+      "pass": true
+    },
+    {
+      "name": "活動不足",
+      "pass": true
+    },
+    {
+      "name": "預算不足",
+      "pass": true
+    },
+    {
+      "name": "不允許飼養",
+      "pass": true
+    },
+    {
+      "name": "家人反對",
+      "pass": true
+    },
+    {
+      "name": "未知緊急預算",
+      "pass": true
+    },
+    {
+      "name": "漏填時間不縮小照護分母",
+      "pass": true
+    },
+    {
+      "name": "特殊需求意願不視為充分",
+      "pass": true
+    },
+    {
+      "name": "特殊需求無能力",
+      "pass": true
+    },
+    {
+      "name": "新手與需經驗衝突",
+      "pass": true
+    },
+    {
+      "name": "既有狗相處未知",
+      "pass": true
+    },
+    {
+      "name": "既有狗相處衝突",
+      "pass": true
+    },
+    {
+      "name": "排序照護優先於偏好",
+      "pass": true
+    },
+    {
+      "name": "非法特徵忽略",
+      "pass": true
+    },
+    {
+      "name": "過期原文證據忽略",
+      "pass": true
+    },
+    {
+      "name": "LLM合法證據",
+      "pass": true
+    },
+    {
+      "name": "LLM拒絕虛構引文",
+      "pass": true
+    },
+    {
+      "name": "LLM拒絕型別錯誤",
+      "pass": true
+    },
+    {
+      "name": "LLM拒絕重複特徵",
+      "pass": true
+    },
+    {
+      "name": "LLM拒絕越界數值",
+      "pass": true
+    },
+    {
+      "name": "問卷到配對頁",
+      "pass": true
+    },
+    {
+      "name": "配對明細顯示照護與偏好",
+      "pass": true
+    },
+    {
+      "name": "AI草稿介面填入特徵",
+      "pass": true
+    },
+    {
+      "name": "人工確認儲存新動物",
+      "pass": true
+    },
+    {
+      "name": "新增後重新配對",
+      "pass": true
+    }
+  ],
+  "known": 8,
+  "distribution": {
+    "insufficient": 56,
+    "conflict": 3
+  },
+  "page_errors": []
+}

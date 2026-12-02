@@ -1,0 +1,1120 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>相遇｜責任飼養互動系統</title>
+  <style>
+    :root {
+      --bg: #f8f6f0;
+      --paper: #fffdf8;
+      --ink: #1f2d2a;
+      --muted: #6d7b76;
+      --line: #e8e7de;
+      --sage: #5d7b67;
+      --sage-dark: #365744;
+      --mint: #dce9df;
+      --peach: #f5d7bd;
+      --coral: #dc8b64;
+      --gold: #d4a449;
+      --shadow: 0 16px 50px rgba(42, 61, 48, .09);
+      --radius: 24px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Noto Sans TC", "PingFang TC", sans-serif; }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; border: 0; }
+    .app-shell { min-height: 100vh; display: grid; grid-template-columns: 265px 1fr; }
+    .role-gate { min-height:100vh; display:none; align-items:center; justify-content:center; padding:30px; background:radial-gradient(circle at 20% 10%,#e9f0e5 0,transparent 38%),radial-gradient(circle at 88% 80%,#f5e4d4 0,transparent 34%),var(--bg); }
+    body.gate-open .role-gate { display:flex; } body.gate-open .app-shell { display:none; }
+    .role-wrap { width:min(970px,100%); }
+    .role-brand { display:flex; align-items:center; gap:12px; margin-bottom:48px; }
+    .role-brand .brand-mark { width:48px; height:48px; }
+    .role-brand strong { font-size:21px; letter-spacing:.12em; } .role-brand small { display:block; margin-top:3px; color:var(--muted); letter-spacing:.09em; font-size:10px; }
+    .role-copy { max-width:620px; margin-bottom:28px; } .role-copy .eyebrow { margin-bottom:10px; display:block; } .role-copy h1 { margin:0 0 13px; } .role-copy p { color:var(--muted); font-size:15px; max-width:540px; }
+    .role-cards { display:grid; grid-template-columns:repeat(2,1fr); gap:18px; }
+    .role-card { text-align:left; position:relative; overflow:hidden; padding:27px; min-height:225px; border:1px solid var(--line); border-radius:25px; background:rgba(255,253,248,.82); box-shadow:var(--shadow); transition:.25s; }
+    .role-card:hover { transform:translateY(-5px); border-color:#b7cbb9; } .role-card.admin { background:linear-gradient(145deg,#e8f0e5,#fffaf1); }
+    .role-card .role-icon { width:49px; height:49px; border-radius:16px; display:grid; place-items:center; font-size:24px; background:#e8f0e5; margin-bottom:22px; } .role-card.admin .role-icon { background:#f5e1cf; }
+    .role-card h2 { font-size:21px; margin-bottom:7px; } .role-card p { color:var(--muted); font-size:13px; max-width:330px; margin:0; line-height:1.65; }
+    .role-card .role-arrow { position:absolute; right:24px; bottom:24px; color:var(--sage-dark); font-size:19px; }
+    .role-note { margin-top:22px; color:#8a958e; font-size:11px; }
+    .role-switch { padding:7px 10px; border:1px solid #d7e0d6; border-radius:8px; color:var(--sage-dark); background:transparent; font-size:11px; margin-right:12px; }
+    .sidebar { position: sticky; top: 0; height: 100vh; padding: 30px 22px; background: #f1f4ed; border-right: 1px solid var(--line); display: flex; flex-direction: column; }
+    .brand { display:flex; align-items:center; gap: 12px; margin: 3px 10px 44px; }
+    .brand-mark { width: 42px; height: 42px; border-radius: 15px 15px 15px 6px; background: var(--sage-dark); color: white; display:grid; place-items:center; font-size: 22px; transform: rotate(-7deg); }
+    .brand-name { font-weight: 800; letter-spacing: .12em; font-size: 19px; }
+    .brand-sub { display:block; font-size: 11px; color: var(--muted); letter-spacing: .08em; margin-top: 2px; }
+    .nav-title { padding: 0 12px; font-size: 11px; color: #9ba69d; letter-spacing: .16em; margin-bottom: 10px; }
+    .nav { display:flex; flex-direction: column; gap: 5px; }
+    .nav-item { width: 100%; padding: 12px 13px; border-radius: 13px; display:flex; align-items:center; gap: 12px; color: #617169; background: transparent; text-align:left; font-size: 14px; transition: .2s; }
+    .nav-item:hover, .nav-item.active { background: white; color: var(--sage-dark); box-shadow: 0 5px 18px rgba(42,61,48,.06); }
+    .nav-icon { width: 22px; text-align:center; font-size: 18px; }
+    .sidebar-bottom { margin-top: auto; }
+    .support-card { padding: 16px; background: var(--sage-dark); color: white; border-radius: 18px; }
+    .support-card p { margin: 0 0 12px; color: #d9e6dc; font-size: 12px; line-height: 1.6; }
+    .support-card button { color: white; background: rgba(255,255,255,.13); border-radius: 9px; padding: 9px 10px; font-size: 12px; width:100%; }
+    .main { min-width: 0; }
+    .topbar { height: 76px; padding: 0 46px; display:flex; align-items:center; justify-content: space-between; border-bottom: 1px solid var(--line); background: rgba(248,246,240,.88); backdrop-filter: blur(12px); position: sticky; top:0; z-index: 5; }
+    .crumbs { color: var(--muted); font-size: 13px; }
+    .crumbs b { color: var(--ink); font-weight: 600; }
+    .profile { display:flex; align-items:center; gap: 10px; font-size: 13px; color: var(--muted); }
+    .avatar { width: 34px; height:34px; border-radius: 50%; display:grid; place-items:center; background: var(--peach); color: #794e35; font-weight: 700; }
+    .page { padding: 42px 46px 80px; max-width: 1450px; margin: auto; width:100%; }
+    .view { display:none; animation: rise .35s ease both; }
+    .view.active { display:block; }
+    @keyframes rise { from { opacity:0; transform: translateY(10px); } to { opacity:1; transform:none; } }
+    .eyebrow { color: var(--sage); font-size: 12px; letter-spacing: .18em; font-weight: 700; }
+    h1 { font-size: clamp(32px, 4vw, 53px); line-height:1.12; letter-spacing: -.04em; margin: 12px 0 14px; }
+    h2 { margin:0; font-size: 26px; letter-spacing: -.03em; }
+    h3 { margin:0; font-size: 17px; }
+    p { line-height: 1.65; }
+    .hero { display:grid; grid-template-columns: 1.05fr .95fr; gap: 55px; align-items:center; min-height: 540px; }
+    .hero-copy .eyebrow { font-size: 14px; }
+    .hero-copy h1 { font-size: clamp(42px, 5vw, 68px); margin-top: 16px; margin-bottom: 20px; }
+    .hero-copy p { max-width: 560px; color: var(--muted); font-size: 18px; line-height: 1.8; }
+    .hero-actions { display:flex; gap: 12px; margin-top: 28px; flex-wrap: wrap; }
+    .btn-primary, .btn-ghost { padding: 13px 19px; border-radius: 12px; font-weight: 700; transition: .2s; }
+    .btn-primary { background: var(--sage-dark); color:white; box-shadow: 0 8px 20px rgba(54,87,68,.2); }
+    .btn-primary:hover { background:#294634; transform: translateY(-2px); }
+    .btn-ghost { border:1px solid #ccd8ce; color: var(--sage-dark); background: transparent; }
+    .btn-ghost:hover { background:white; }
+    .hero-note { display:flex; align-items:center; gap:10px; color: var(--muted); font-size: 14px; margin-top: 28px; }
+    .home-highlights { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-top:26px; }
+    .home-highlight { background:rgba(255,253,248,.82); border:1px solid var(--line); border-radius:18px; padding:20px 21px; box-shadow:0 8px 24px rgba(70,60,45,.06); }
+    .home-highlight .highlight-icon { width:38px; height:38px; display:grid; place-items:center; border-radius:12px; background:#e8efe4; color:var(--sage-dark); font-size:20px; margin-bottom:12px; }
+    .home-highlight:nth-child(2) .highlight-icon { background:#f7e8d9; color:#a66343; }
+    .home-highlight:nth-child(3) .highlight-icon { background:#e8e4f1; color:#6d628d; }
+    .home-highlight h3 { font-size:16px; margin-bottom:5px; }
+    .home-highlight p { margin:0; color:var(--muted); font-size:13px; line-height:1.6; }
+    .dot { width:9px; height:9px; background: var(--coral); border-radius: 50%; box-shadow: 0 0 0 5px #f5e6dc; }
+    .hero-art { position:relative; min-height: 390px; }
+    .blob { position:absolute; inset: 18px 6px 0 22px; background: linear-gradient(140deg,#e6eee1,#f7e6d6); border-radius: 46% 54% 52% 48% / 42% 37% 63% 58%; transform: rotate(-8deg); }
+    .sun { position:absolute; width: 120px; height:120px; border-radius: 50%; background:#f5cf98; top: 10px; right: 23px; opacity:.8; }
+    .pet-illustration { position:absolute; inset: 43px 54px 0 42px; display:flex; align-items:center; justify-content:center; }
+    .pet-illustration .cat { font-size: 168px; filter: drop-shadow(0 22px 14px rgba(71,71,48,.17)); transform: rotate(-5deg); }
+    .tag { position:absolute; background: white; padding: 10px 13px; border-radius: 13px; box-shadow: var(--shadow); font-size: 12px; color: var(--sage-dark); }
+    .tag.one { top: 74px; left: 5px; } .tag.two { bottom: 53px; right: 4px; } .tag.three { bottom: 7px; left: 85px; }
+    .metric-row { display:none; }
+    @media(max-width:760px){ .home-highlights{grid-template-columns:1fr; margin-top:20px;} }
+    .metric { padding: 18px 20px; background: var(--paper); border:1px solid var(--line); border-radius: 17px; }
+    .metric strong { display:block; font-size: 26px; color: var(--sage-dark); margin-bottom:5px; }
+    .metric span { color: var(--muted); font-size: 12px; }
+    .section-head { display:flex; justify-content:space-between; align-items:flex-end; margin-bottom: 22px; gap: 20px; }
+    .section-head p { color: var(--muted); font-size:13px; margin: 7px 0 0; }
+    .progress { display:flex; align-items:center; gap: 8px; min-width: 280px; }
+    .progress-line { height:7px; flex:1; background:#e2e8e2; border-radius: 10px; overflow:hidden; }
+    .progress-line span { display:block; height:100%; background: var(--sage); border-radius: 10px; width: 34%; }
+    .progress small { color:var(--muted); font-size:12px; }
+    .form-layout { display:grid; grid-template-columns: 1.5fr .8fr; gap:25px; }
+    .panel { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: 27px; box-shadow: 0 10px 30px rgba(41,58,43,.035); }
+    .form-grid { display:grid; grid-template-columns: repeat(2,1fr); gap: 18px; }
+    .field { display:flex; flex-direction:column; gap:8px; }
+    .field.full { grid-column: 1/-1; }
+    label { font-size:13px; font-weight:700; color:#3e4f47; }
+    input, select { width:100%; background:#fbfcf8; border:1px solid #dde4dc; border-radius: 11px; padding: 12px 13px; color:var(--ink); outline:none; }
+    input:focus, select:focus { border-color: var(--sage); box-shadow:0 0 0 3px #e4eee4; }
+    .option-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+    .option { padding: 10px 8px; text-align:center; border:1px solid #dde4dc; border-radius:10px; font-size:12px; color:var(--muted); background:#fbfcf8; transition:.2s; }
+    .option.selected { border-color:var(--sage); color:var(--sage-dark); background:#e6f0e6; font-weight:700; }
+    .side-info { background: #e8efe5; border-radius: var(--radius); padding: 24px; }
+    .side-info h3 { color: var(--sage-dark); margin-bottom:10px; }
+    .side-info p { color: #607266; font-size:13px; margin-top:0; }
+    .checklist { display:flex; flex-direction:column; gap: 12px; margin-top:18px; }
+    .check { display:flex; gap:10px; align-items:flex-start; font-size: 12px; color:#607266; }
+    .check i { width:19px; height:19px; background:white; border-radius:7px; display:grid; place-items:center; color:var(--sage); font-style:normal; font-size:11px; flex:0 0 auto; }
+    .form-footer { margin-top: 24px; display:flex; justify-content:flex-end; gap:10px; }
+    .match-toolbar { display:flex; justify-content:space-between; align-items:center; padding: 14px 16px; border-radius:15px; background:#edf3ec; margin-bottom: 22px; }
+    .match-toolbar span { font-size:13px; color:var(--sage-dark); }
+    .k-control { display:flex; gap:5px; align-items:center; font-size:12px; color:var(--muted); }
+    .k-control button { width:31px; height:29px; border-radius:8px; color:var(--sage-dark); background:white; font-weight:700; }
+    .k-control button.selected { background:var(--sage-dark); color:white; }
+    .pet-grid { display:grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 18px; }
+    .pet-card { overflow:hidden; background:var(--paper); border:1px solid var(--line); border-radius: 20px; transition: .25s; }
+    .pet-card:hover { transform: translateY(-4px); box-shadow: var(--shadow); }
+    .pet-photo { height: 225px; position:relative; display:grid; place-items:center; overflow:hidden; background-size:cover; background-position:center; }
+    .pet-photo.has-image { background-color:#e6eee3; background-size:contain; background-repeat:no-repeat; }
+    .pet-photo.has-image .emoji { display:none; }
+    .pet-photo .emoji { font-size: 94px; filter: drop-shadow(0 13px 10px rgba(71,71,48,.15)); transform: translateY(10px); }
+    .photo-1 { background: linear-gradient(140deg,#d7e8df,#f1dfca); } .photo-2 {background:linear-gradient(140deg,#ecd8c6,#e9eee3);} .photo-3 {background:linear-gradient(140deg,#d5e5ec,#f1e2ca);} .photo-4 {background:linear-gradient(140deg,#e7d9ec,#e5efe0);} .photo-5 {background:linear-gradient(140deg,#f3dfc9,#dbe8e2);} .photo-6 {background:linear-gradient(140deg,#dce9de,#f0dada);}
+    .score { position:absolute; top:12px; right:12px; background:rgba(255,255,255,.9); border-radius:999px; padding:6px 9px; font-size:11px; color:var(--sage-dark); font-weight:800; }
+    .heart { position:absolute; top:12px; left:12px; width:31px; height:31px; border-radius:50%; background:rgba(255,255,255,.85); color:#b67c68; }
+    .pet-body { padding: 17px; }
+    .pet-title { display:flex; justify-content:space-between; align-items:flex-start; gap:10px; }
+    .pet-title h3 { font-size:18px; }
+    .pet-title small { color:var(--muted); font-size:11px; }
+    .pet-desc { color:var(--muted); font-size:12px; margin:8px 0 13px; line-height:1.55; min-height:38px; }
+    .chips { display:flex; flex-wrap:wrap; gap:5px; }
+    .chip { padding:5px 8px; border-radius:8px; background:#eff3ed; color:#63746b; font-size:10px; }
+    .pet-action { display:flex; justify-content:space-between; align-items:center; margin-top:16px; padding-top:13px; border-top:1px solid #eef0ea; }
+    .pet-action span { font-size:11px; color:var(--coral); font-weight:700; }
+    .text-btn { background:none; color:var(--sage-dark); font-size:12px; font-weight:700; padding:0; }
+    .scenario-layout { display:grid; grid-template-columns: 255px 1fr; gap:20px; }
+    .scenario-list { display:flex; flex-direction:column; gap:8px; }
+    .scenario-item { text-align:left; padding:14px; background:var(--paper); border:1px solid var(--line); border-radius:15px; color:var(--muted); }
+    .scenario-item.active { background:var(--sage-dark); color:white; border-color:var(--sage-dark); }
+    .scenario-item strong { display:block; font-size:13px; margin-bottom:5px; } .scenario-item small { font-size:11px; opacity:.8; }
+    .story-panel { min-height:500px; display:flex; flex-direction:column; }
+    .story-top { display:flex; align-items:center; gap:14px; padding-bottom: 20px; border-bottom:1px solid var(--line); }
+    .story-avatar { width:58px; height:58px; background:#e9e2d1; border-radius:19px; display:grid; place-items:center; font-size:34px; }
+    .story-top p { margin:4px 0 0; color:var(--muted); font-size:12px; }
+    .story-content { flex:1; padding: 26px 8px; }
+    .scene-label { display:inline-flex; background:#f5e8db; color:#9b6546; padding:6px 9px; border-radius:7px; font-size:10px; font-weight:800; letter-spacing:.1em; }
+    .story-content h3 { font-size:22px; margin: 14px 0 8px; }
+    .story-content > p { max-width: 650px; color:#596a61; font-size:14px; }
+    .choice-grid { display:grid; grid-template-columns:repeat(2,1fr); gap: 10px; margin-top: 22px; max-width: 720px; }
+    .choice { text-align:left; padding:14px; border-radius:13px; border:1px solid #dde4dc; background:#fbfcf8; color:#465951; font-size:13px; line-height:1.5; transition:.2s; }
+    .choice:hover { border-color:var(--sage); background:#eef5ee; }
+    .choice.selected { border-color:var(--coral); background:#fff2e8; }
+    .choice b { display:block; color:var(--sage-dark); margin-bottom:5px; font-size:12px; }
+    .story-footer { display:flex; align-items:center; justify-content:space-between; border-top:1px solid var(--line); padding-top:16px; }
+    .story-footer small { color:var(--muted); }
+    .report-hero { background: linear-gradient(110deg,#e6efe4,#f8e8d8); border-radius: var(--radius); padding: 28px; display:flex; justify-content:space-between; align-items:center; gap: 25px; margin-bottom:20px; }
+    .report-hero p { color:#617167; margin:8px 0 0; font-size:13px; }
+    .circle-score { width:115px; height:115px; border-radius:50%; background: conic-gradient(var(--sage) 0 81%, #dbe6dc 81% 100%); display:grid; place-items:center; position:relative; flex:0 0 auto; }
+    .circle-score:after { content:""; position:absolute; inset:10px; border-radius:50%; background:#edf3e9; }
+    .circle-score strong { position:relative; z-index:1; font-size:30px; color:var(--sage-dark); } .circle-score span { position:absolute; z-index:1; margin-top:51px; font-size:10px; color:var(--muted); }
+    .report-grid { display:grid; grid-template-columns: 1.15fr .85fr; gap: 20px; }
+    .score-list { display:flex; flex-direction:column; gap:18px; margin-top:22px; }
+    .score-row { display:grid; grid-template-columns: 100px 1fr 45px; align-items:center; gap:13px; font-size:12px; color:var(--muted); }
+    .bar { height:9px; background:#e8eee8; border-radius:99px; overflow:hidden; } .bar span { display:block; height:100%; background:var(--sage); border-radius:99px; }
+    .score-row b { color:var(--sage-dark); text-align:right; }
+    .dim-block { display:flex; flex-direction:column; gap:4px; }
+    .dim-reason { margin-left:113px; font-size:11px; color:var(--muted); line-height:1.4; }
+    .insight { padding: 15px; background:#f6f2e7; border-radius:14px; margin-top:12px; } .insight strong { display:block; color:#87683a; font-size:13px; margin-bottom:5px;} .insight p { color:#766b57; margin:0; font-size:12px; }
+    .next-steps { display:flex; flex-direction:column; gap:10px; margin-top:19px; } .next-step { display:flex; gap:10px; align-items:flex-start; font-size:12px; color:#5e6c64; } .step-num { width:22px; height:22px; border-radius:50%; background:#e3eee3; color:var(--sage-dark); display:grid; place-items:center; font-weight:800; flex:0 0 auto; }
+    .admin-layout { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:20px; align-items:start; }
+    .admin-toolbar { display:flex; gap:9px; margin:18px 0; }
+    .admin-toolbar input { flex:1; min-width:0; }
+    .admin-pet-list { display:flex; flex-direction:column; gap:9px; max-height:610px; overflow:auto; padding-right:3px; }
+    .admin-pet { display:flex; align-items:center; gap:11px; padding:11px; border:1px solid var(--line); border-radius:14px; background:#fbfcf8; transition:.2s; }
+    .admin-pet:hover, .admin-pet.selected { border-color:#abc4ad; background:#eef5ee; }
+    .admin-pet-avatar { width:46px; height:46px; border-radius:13px; display:grid; place-items:center; background:#e4eee4; font-size:25px; flex:0 0 auto; }
+    .admin-pet-info { min-width:0; flex:1; }
+    .admin-pet-info strong { display:block; font-size:13px; color:var(--ink); }
+    .admin-pet-info small { display:block; color:var(--muted); font-size:11px; margin-top:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .admin-status { font-size:10px; padding:5px 7px; border-radius:8px; background:#e4f0e5; color:var(--sage-dark); }
+    .admin-actions { display:flex; gap:5px; }
+    .icon-btn { width:28px; height:28px; border-radius:8px; background:white; color:var(--muted); border:1px solid #e1e7df; }
+    .icon-btn:hover { color:var(--sage-dark); border-color:#b8ceb9; }
+    .admin-form-head { display:flex; justify-content:space-between; align-items:center; padding-bottom:16px; border-bottom:1px solid var(--line); }
+    .admin-form-head small { color:var(--muted); font-size:11px; }
+    .admin-form-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; margin-top:18px; }
+    .admin-form-grid .field.full { grid-column:1/-1; }
+    textarea { width:100%; min-height:74px; resize:vertical; background:#fbfcf8; border:1px solid #dde4dc; border-radius:11px; padding:12px 13px; color:var(--ink); outline:none; font:inherit; font-size:13px; }
+    textarea:focus { border-color:var(--sage); box-shadow:0 0 0 3px #e4eee4; }
+    .admin-preview { display:none; margin-top:20px; border-top:1px solid var(--line); padding-top:19px; }
+    .admin-preview-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
+    .admin-preview-head small { color:var(--muted); font-size:11px; }
+    .scene-3d { position:relative; height:210px; overflow:hidden; border-radius:18px; background:linear-gradient(145deg,#dbe9e0,#f6dfce); perspective:800px; }
+    .scene-3d:before { content:""; position:absolute; width:200px; height:200px; border-radius:50%; background:#f5cf98; opacity:.58; top:-86px; right:-45px; }
+    .scene-ground { position:absolute; width:240px; height:82px; left:50%; bottom:-35px; transform:translateX(-50%) rotateX(58deg) rotateZ(-10deg); background:rgba(92,125,103,.24); border-radius:50%; box-shadow:0 13px 0 rgba(92,125,103,.09); }
+    .scene-grid { position:absolute; inset:0; opacity:.18; background-image:linear-gradient(rgba(54,87,68,.3) 1px,transparent 1px),linear-gradient(90deg,rgba(54,87,68,.3) 1px,transparent 1px); background-size:28px 28px; transform:perspective(300px) rotateX(57deg) scale(1.65); transform-origin:bottom; bottom:-74px; top:auto; height:145px; }
+    .pet-3d { position:absolute; left:50%; bottom:25px; transform:translateX(-50%) rotateY(-12deg) rotateX(5deg); font-size:100px; filter:drop-shadow(0 19px 9px rgba(57,72,53,.2)); transition:.45s ease; transform-style:preserve-3d; animation: floatPet 4s ease-in-out infinite; }
+    .pet-3d:hover { transform:translateX(-50%) rotateY(22deg) rotateX(7deg) scale(1.08); }
+    @keyframes floatPet { 0%,100%{margin-bottom:0} 50%{margin-bottom:6px} }
+    .scenario-generated { margin-top:13px; padding:14px 15px; background:#f6f2e7; border-radius:14px; }
+    .scenario-generated strong { display:block; font-size:12px; color:#87683a; margin-bottom:5px; }
+    .scenario-generated p { margin:0; color:#766b57; font-size:12px; line-height:1.65; }
+    .scenario-generated .scenario-meta { color:#9a875d; margin-top:8px; font-size:11px; }
+    .admin-empty { text-align:center; color:var(--muted); font-size:13px; padding:40px 10px; }
+    .pagination { display:flex; justify-content:center; align-items:center; gap:12px; margin-top:26px; }
+    .pagination button { min-width:40px; height:36px; border:1px solid #dbe4da; border-radius:10px; background:white; color:var(--sage-dark); font-weight:700; }
+    .pagination button:disabled { opacity:.4; cursor:not-allowed; }
+    .pagination span { min-width:90px; text-align:center; color:var(--muted); font-size:12px; }
+    .pet-info-dialog { width:min(780px,92vw); border:1px solid var(--line); border-radius:20px; background:var(--paper); color:var(--ink); padding:24px; }
+    .pet-detail-layout { display:grid; grid-template-columns:minmax(260px,.85fr) minmax(0,1.15fr); gap:28px; align-items:start; }
+    .pet-detail-photo { min-height:430px; border-radius:22px; background:#e8f0e6 center/contain no-repeat; display:grid; place-items:center; overflow:hidden; }
+    .pet-detail-photo .emoji { font-size:130px; filter:drop-shadow(0 16px 12px rgba(71,71,48,.15)); }
+    .pet-detail-photo.has-image .emoji { display:none; }
+    .pet-detail-info h2 { margin:0 0 6px; font-size:30px; }
+    .pet-detail-subtitle { color:var(--muted); font-size:14px; margin:0 0 22px; }
+    .pet-detail-facts { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin:18px 0; }
+    .pet-detail-fact { padding:13px 14px; border-radius:13px; background:#f4f7f1; }
+    .pet-detail-fact small { display:block; color:var(--muted); font-size:11px; margin-bottom:4px; }
+    .pet-detail-fact strong { color:var(--ink); font-size:14px; }
+    .pet-detail-note { padding:16px; border-radius:14px; background:#fff5ea; color:#735d4a; font-size:13px; line-height:1.7; white-space:pre-wrap; }
+    .pet-detail-actions { display:flex; gap:10px; margin-top:20px; }
+    .btn-primary:disabled { opacity:.45; cursor:not-allowed; transform:none; box-shadow:none; }
+    .scenario-item:disabled { cursor:default; }
+    .scenario-item.done { background:#e8efe5; color:var(--sage-dark); border-color:#cfdccf; }
+    .choice:disabled { cursor:default; }
+    .choice:disabled:not(.selected) { opacity:.55; }
+    .sc-loading { display:flex; align-items:center; gap:10px; color:var(--muted); font-size:14px; padding:30px 0; }
+    .sc-dot { width:10px; height:10px; border-radius:50%; background:var(--sage); animation:scPulse 1s ease-in-out infinite alternate; }
+    @keyframes scPulse { to { opacity:.25; transform:scale(.6); } }
+    .sc-intro p { max-width:620px; color:#596a61; font-size:14px; }
+    .sc-mode { border:none; padding:0; margin-top:14px; display:flex; flex-direction:column; gap:8px; font-size:12px; color:var(--muted); }
+    .sc-mode legend { font-weight:700; font-size:12px; color:var(--ink); padding:0; margin-bottom:2px; }
+    .sc-mode label { display:flex; align-items:center; gap:8px; }
+    .sc-mode input { width:18px; height:18px; }
+    .sc-err { margin-top:16px; padding:12px 14px; border-radius:12px; background:#fbe6e0; color:#9a3d22; font-size:13px; }
+    .sc-shelter { margin-top:20px; }
+    .sc-shelter summary { cursor:pointer; font-weight:700; color:var(--sage-dark); }
+    .sc-shelter h4 { margin:18px 0 8px; font-size:14px; color:var(--sage-dark); }
+    .sc-shelter p, .sc-shelter li { font-size:13px; color:#596a61; line-height:1.65; }
+    .sc-shelter table { width:100%; border-collapse:collapse; font-size:12.5px; }
+    .sc-shelter th, .sc-shelter td { text-align:left; padding:8px 6px; border-bottom:1px solid var(--line); vertical-align:top; }
+    .sc-shelter pre { white-space:pre-wrap; word-break:break-all; font-size:11px; background:#f6f6f0; padding:12px; border-radius:10px; max-height:320px; overflow:auto; }
+    .sc-flag { display:inline-block; padding:3px 8px; border-radius:7px; font-size:11px; font-weight:700; background:#fbe6e0; color:#9a3d22; margin:0 4px 4px 0; }
+    .sc-flag.ok { background:#e4f0e5; color:var(--sage-dark); }
+    .score-formula { font-family:ui-monospace,monospace; font-size:12px; background:#f6f6f0; padding:10px 12px; border-radius:10px; line-height:1.7; word-break:break-word; }
+    .match-readiness { margin:16px 0; color:#596a61; font-size:13px; display:flex; justify-content:space-between; gap:24px; align-items:flex-start; }
+    .match-readiness strong { color:var(--sage-dark); }
+    .match-readiness p { margin:7px 0 0; }
+    .readiness-detail { flex:1; }
+    .readiness-ratio { min-width:130px; padding:14px 16px; border-radius:14px; background:#f4f7f1; color:var(--sage-dark); text-align:center; }
+    .readiness-ratio strong { display:block; font-size:24px; }
+    .readiness-ratio small { color:var(--muted); font-size:11px; }
+    @media(max-width:760px){ .match-readiness{display:block}.readiness-ratio{margin-top:14px} }
+    .match-method { color:var(--muted); font-size:12px; line-height:1.6; margin:12px 0 18px; }
+    .match-card-meta { color:var(--muted); font-size:12px; line-height:1.6; margin:8px 0; }
+    .match-scoreline { display:flex; justify-content:space-between; align-items:center; color:var(--sage-dark); font-size:12px; margin-top:12px; }
+    .match-scoreline b { font-size:17px; }
+    .match-bar { height:7px; background:#e8eee8; border-radius:99px; overflow:hidden; margin-top:6px; }
+    .match-bar span { display:block; height:100%; background:var(--sage); border-radius:99px; }
+    .match-status { display:inline-block; margin-top:9px; padding:5px 8px; border-radius:8px; background:#f3eee2; color:#87683a; font-size:11px; }
+    .match-actions { display:flex; gap:8px; margin-top:14px; }
+    .match-actions button { flex:1; }
+    .pet-card-facts { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+    .pet-card-fact { padding:6px 9px; border-radius:9px; background:#eef4ec; color:#5d7164; font-size:11px; }
+    .pet-card-fact:nth-child(2) { background:#f8eee4; color:#89674d; }
+    .pet-card-fact:nth-child(3) { background:#eeeaf5; color:#6f6284; }
+    @media(max-width:760px){ .pet-detail-layout{grid-template-columns:1fr}.pet-detail-photo{min-height:280px} }
+    .pet-info-dialog::backdrop { background:rgba(31,45,42,.48); }
+    .json-table { width:100%; border-collapse:collapse; font-size:12px; margin-top:14px; }
+    .json-table td { padding:8px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+    .json-table td:first-child { width:34%; color:var(--muted); font-weight:700; }
+    .evidence-list { margin:12px 0 0; padding-left:20px; color:var(--muted); font-size:13px; }
+    .toast { position: fixed; right:24px; bottom:24px; background:#253e30; color:white; padding:13px 16px; border-radius:12px; font-size:13px; box-shadow:var(--shadow); transform:translateY(20px); opacity:0; pointer-events:none; transition:.25s; z-index:20; } .toast.show { transform:none; opacity:1; }
+    @media(max-width: 1250px) { .pet-grid { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+    @media(max-width: 1100px) { .app-shell { grid-template-columns: 82px 1fr; } .sidebar { padding: 25px 12px; align-items:center; } .brand { margin: 3px 0 44px; } .brand-name,.brand-sub,.nav-title,.nav-item span,.support-card { display:none; } .nav-item { justify-content:center; padding:13px; } .hero { gap:25px; } .pet-grid { grid-template-columns:repeat(2,1fr); } .admin-layout { grid-template-columns:1fr; } }
+    @media(max-width: 760px) { .app-shell { display:block; } .sidebar { position:fixed; z-index:10; bottom:0; top:auto; height:64px; width:100%; border-right:0; border-top:1px solid var(--line); flex-direction:row; justify-content:center; padding:7px; } .brand,.sidebar-bottom,.nav-title { display:none; } .nav { flex-direction:row; gap:3px; } .nav-item { width:55px; height:50px; } .topbar { padding:0 20px; height:64px; } .page { padding:28px 18px 95px; } .hero { grid-template-columns:1fr; min-height:0; } .hero-art { min-height:310px; order:-1; } .pet-illustration .cat { font-size:125px; } .metric-row { grid-template-columns:1fr; } .form-layout,.report-grid,.scenario-layout,.admin-layout { grid-template-columns:1fr; } .scenario-list { flex-direction:row; overflow:auto; } .scenario-item { min-width:150px; } .pet-grid { grid-template-columns:1fr; } .form-grid,.admin-form-grid { grid-template-columns:1fr; } .field.full,.admin-form-grid .field.full { grid-column:auto; } .choice-grid { grid-template-columns:1fr; } .report-hero { align-items:flex-start; } }
+  </style>
+</head>
+<body class="gate-open">
+  <section class="role-gate" id="roleGate">
+    <div class="role-wrap">
+      <div class="role-brand"><div class="brand-mark">⌁</div><div><strong>相遇</strong><small>RESPONSIBLE PET OWNERSHIP</small></div></div>
+      <div class="role-copy"><span class="eyebrow">WELCOME TO 相遇</span><h1>先選擇你的身分，<br><span style="color:var(--sage)">開始一段新的相遇。</span></h1><p>不同身分，會看到不同的工作空間。管理者負責建立與維護動物資料；使用者則可以探索、配對並完成飼養輪廓。</p></div>
+      <div class="role-cards"><button class="role-card" onclick="enterSystem('user')"><div class="role-icon">♡</div><h2>我是準飼主</h2><p>填寫我的生活條件，探索適合的寵物，並透過 AI 情境互動了解彼此。</p><span class="role-arrow">→</span></button><button class="role-card admin" onclick="enterSystem('admin')"><div class="role-icon">⚙</div><h2>我是管理者</h2><p>管理寵物資料、編輯個性與需求，新增與維護寵物資料。</p><span class="role-arrow">→</span></button></div>
+      <div class="role-note">目前為展示原型｜身分切換僅控制介面入口，資料會在本次瀏覽期間同步</div>
+    </div>
+  </section>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand"><div class="brand-mark">⌁</div><div><div class="brand-name">相遇</div><span class="brand-sub">RESPONSIBLE PET OWNERSHIP</span></div></div>
+      <div class="nav-title">MY JOURNEY</div>
+      <nav class="nav">
+        <button class="nav-item active" data-view="home"><span class="nav-icon">⌂</span><span>首頁</span></button>
+        <button class="nav-item" data-view="pet-overview"><span class="nav-icon">◉</span><span>寵物總覽</span></button>
+        <button class="nav-item" data-view="profile"><span class="nav-icon">◎</span><span>我的飼養輪廓</span></button>
+        <button class="nav-item" data-view="matches"><span class="nav-icon">♡</span><span>探索相遇</span></button>
+        <button class="nav-item" data-view="scenario"><span class="nav-icon">✦</span><span>情境互動</span></button>
+        <button class="nav-item" id="reportNav" data-view="report"><span class="nav-icon">◒</span><span>我的報表</span></button>
+        <button class="nav-item" data-view="favorites"><span class="nav-icon">♥</span><span>已收藏</span></button>
+        <button class="nav-item" data-view="admin" data-role="admin"><span class="nav-icon">⚙</span><span>管理員後台</span></button>
+      </nav>
+      <div class="sidebar-bottom"><div class="support-card"><p>遇到飼養上的困難？讓我們一起找到下一步。</p><button onclick="showToast('支援中心功能即將開放')">查看支持資源 →</button></div></div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar"><div class="crumbs">相遇 / <b id="crumb">首頁</b></div><div class="profile"><button class="role-switch" onclick="switchRole()">切換身分</button><span id="currentRoleLabel">準備中的飼主</span><div class="avatar">林</div></div></header>
+      <div class="page">
+        <section class="view active" id="home">
+          <div class="hero">
+            <div class="hero-copy"><div class="eyebrow">RESPONSIBLE PET OWNERSHIP</div><h1>先理解彼此，<br><span style="color:var(--sage)">再一起生活。</span></h1><p>相遇是一個陪你從「想養」走到「準備好」的互動系統。先看看自己的生活，再遇見可能適合你的牠。</p><div class="hero-actions"><button class="btn-primary" data-go="profile">開始我的評估&nbsp; →</button><button class="btn-ghost" data-go="pet-overview">先看看有哪些牠</button></div><div class="hero-note"><span class="dot"></span> 已有 3 位準飼主完成生活評估</div></div>
+            <div class="hero-art"><div class="blob"></div><div class="sun"></div><div class="pet-illustration"><div class="cat">🐕</div></div><div class="tag one">每天陪伴 60 分鐘</div><div class="tag two">溫和・慢熟</div><div class="tag three">從一次相遇開始</div></div>
+          </div>
+          <div class="home-highlights">
+            <div class="home-highlight"><div class="highlight-icon">♡</div><h3>先了解你的生活</h3><p>從時間、空間與照護條件開始，建立屬於你的飼養輪廓。</p></div>
+            <div class="home-highlight"><div class="highlight-icon">⌕</div><h3>找到適合的相遇</h3><p>依照生活條件與寵物資料，整理出值得認識的對象。</p></div>
+            <div class="home-highlight"><div class="highlight-icon">✦</div><h3>用情境一起練習</h3><p>在互動情境中想像日常，做出更安心的飼養決定。</p></div>
+          </div>
+        </section>
+
+        <section class="view" id="pet-overview">
+          <div class="section-head"><div><div class="eyebrow">PET LIBRARY · 20 FRIENDS</div><h2>寵物總覽</h2><p>依照寵物 JSON 資料瀏覽牠們的基本資訊。</p></div><button class="btn-ghost" onclick="shuffleOverview();showToast('已重新打亂寵物順序')">↻ 重新整理</button></div>
+          <div class="pet-grid" id="overviewGrid"></div>
+          <div class="pagination"><button id="overviewPrev" onclick="changeOverviewPage(-1)">←</button><span id="overviewPageInfo">第 1 頁</span><button id="overviewNext" onclick="changeOverviewPage(1)">→</button></div>
+        </section>
+
+        <section class="view" id="favorites">
+          <div class="section-head"><div><div class="eyebrow">YOUR SAVED PETS</div><h2>已收藏的寵物</h2><p>查看所有已收藏的寵物，收藏狀態會與其他頁面同步。</p></div></div>
+          <div class="pet-grid" id="favoritesGrid"></div>
+          <div class="panel" id="favoritesEmpty" style="display:none;text-align:center;color:var(--muted)">目前還沒有收藏的寵物。</div>
+        </section>
+
+        <section class="view" id="profile">
+          <div class="section-head"><div><div class="eyebrow">MATCHING V3 · OWNER PROFILE</div><h2>建立完整飼主生活輪廓</h2><p>共 24 題，涵蓋偏好、照護能力、住宅家庭、預算與未來安排；未知可以留空。</p></div><div class="progress"><div class="progress-line"><span id="v3ProgressFill" style="width:20%"></span></div><small id="v3StepLabel">第 1 / 5 組</small></div></div>
+          <div class="form-layout"><div class="panel"><div id="v3Questions"></div><div class="form-footer"><button class="btn-ghost" id="v3Prev">上一步</button><button class="btn-ghost" id="v3Clear">清除問卷</button><button class="btn-primary" id="v3Next">下一組 →</button></div></div><aside class="side-info"><h3>V3 配對原則</h3><p>物種先決定候選範圍；體型與年齡是偏好，不會被當成絕對限制。</p><div class="checklist"><div class="check"><i>✓</i><span>住宅允許與同住者同意是基本準備條件</span></div><div class="check"><i>✓</i><span>未知的動物照護資料會標示，不會猜測</span></div><div class="check"><i>✓</i><span>照護分數與偏好分數分開計算</span></div><div class="check"><i>✓</i><span>結果會說明符合、衝突與待確認項目</span></div></div></aside></div>
+        </section>
+
+        <section class="view" id="matches">
+          <div class="section-head"><div><div class="eyebrow">STEP 02 · YOUR SHORTLIST</div><h2>探索可能適合你的動物</h2><p>完成飼主輪廓後，系統會依你的條件整理候選動物。</p></div><div style="display:flex;gap:8px"><button class="btn-ghost" onclick="go('profile')">修改飼養輪廓</button><button class="btn-primary" onclick="generateMatches()">重新計算</button></div></div>
+          <div class="panel match-readiness"><div class="readiness-detail"><strong id="matchReadiness">完成飼主問卷才會產生個人化排序。</strong><div id="matchSummary">尚未填問卷：瀏覽狗貓資料，未計算分數。</div></div><div class="readiness-ratio"><strong id="answerRatio">0%</strong><small>飼主問卷填答比例</small></div></div>
+          <div class="match-toolbar"><span>為你找到 <b id="matchCount">0</b> 個可能的相遇</span><div style="display:flex;gap:8px;align-items:center"><select id="matchKindFilter" onchange="renderMatchingCards(lastMatchResult)"><option value="all">所有狗貓</option><option value="狗">狗</option><option value="貓">貓</option></select><select id="matchStatusFilter" onchange="renderMatchingCards(lastMatchResult)"><option value="all">所有狀態</option><option value="explore">可進一步了解</option><option value="review">飼主準備待確認</option><option value="conflict">已知照護條件衝突</option><option value="paused">暫緩配對</option></select><div class="k-control">顯示 <button class="selected" onclick="setK(6)">6</button><button onclick="setK(12)">12</button><button onclick="setK(20)">20</button> 筆</div></div></div>
+          <p class="match-method">排序：先依狀態分流，再依已確認的照護符合權重及偏好符合權重排序。未知關鍵照護條件不可升為「可進一步了解」。權重與門檻尚未驗證。</p>
+          <div class="pet-grid" id="petGrid"></div>
+        </section>
+
+        <section class="view" id="scenario">
+          <div class="section-head"><div><div class="eyebrow">STEP 03 · MEET IN A STORY</div><h2>和牠，先在生活裡見面</h2><p>沒有標準答案。你的每個回應，都會讓故事往不同方向走。</p></div><div class="progress"><div class="progress-line"><span id="scProg" style="width:0%"></span></div><small id="scProgText">尚未開始</small></div></div>
+          <div class="scenario-layout">
+            <div class="scenario-list" id="scList"></div>
+            <div class="panel story-panel">
+              <div class="story-top" id="scTop"></div>
+              <div class="story-content" id="scBody"></div>
+              <div class="story-footer"><small id="scHint"></small><div style="display:flex;gap:8px"><button class="btn-ghost" id="scPrev" hidden>← 上一題</button><button class="btn-primary" id="scNext" disabled hidden>確認這個選擇 →</button></div></div>
+            </div>
+          </div>
+        </section>
+
+
+        <section class="view" id="report">
+          <div class="section-head"><div><div class="eyebrow">MY REPORTS</div><h2>我的報表</h2><p>儲存完成的情境互動報表，點選寵物卡片即可查看。</p></div><button class="btn-primary" onclick="saveCurrentReport()">儲存這份報表</button></div>
+          <div class="pet-grid" id="savedReportsGrid"></div><div class="panel" id="savedReportsEmpty" style="display:none;text-align:center;color:var(--muted);margin-bottom:20px">目前還沒有儲存的報表。完成情境互動後，按下「儲存這份報表」即可保存。</div>
+          <div id="reportDetail" hidden><div class="report-hero"><div><div class="eyebrow" id="rpNames">完成情境互動後產生</div><h2 style="margin-top:8px" id="rpHead">先和牠在生活裡見一面吧。</h2><p id="rpLead">完成「情境互動」的 5 個情境後，這裡會依你的選擇整理出你的準備度，以及接下來可以一起準備的事。</p></div><div class="circle-score" id="rpCircle" style="background:conic-gradient(var(--sage) 0 0%, #dbe6dc 0% 100%)"><strong id="rpScore">—</strong><span>準備度</span></div></div>
+          <div class="report-grid"><div class="panel"><h3>你的責任準備度</h3><div class="score-list" id="rpDims"></div><div class="insight"><strong>AI 觀察</strong><p id="rpInsight">完成情境互動後產生。</p></div></div><div class="panel"><h3>接下來，可以一起準備</h3><div class="next-steps" id="rpSteps"><div class="next-step"><span class="step-num">1</span><span>先到「情境互動」完成 5 個情境。</span></div></div><button class="btn-ghost" style="margin-top:25px;width:100%" onclick="showToast('已為你建立準備清單')">建立我的準備清單</button></div></div>
+          <details class="panel sc-shelter" id="rpShelter" hidden><summary>收容所評估（僅供收容所人員參考）</summary><div id="rpShelterBody"></div></details></div>
+        </section>
+
+        <section class="view" id="pet-detail">
+          <div class="section-head"><div><div class="eyebrow">PET PROFILE · 寵物資料</div><h2>認識這位新朋友</h2></div><button class="btn-ghost" onclick="go(detailReturnView)">← 返回上一頁</button></div>
+          <div class="panel" id="petDetailBody"></div>
+        </section>
+
+        <section class="view" id="admin">
+          <div class="section-head"><div><div class="eyebrow">ADMIN CONSOLE · PET LIBRARY</div><h2>寵物資料管理</h2><p>新增、編輯或刪除寵物資料，變更會直接同步到 JSON 與圖片資料夾。</p></div><button class="btn-primary" onclick="newPet()">＋ 新增寵物</button></div>
+          <div class="admin-layout">
+            <div class="panel"><div class="admin-toolbar"><input id="adminSearch" placeholder="搜尋名稱、個性或標籤" oninput="renderAdminList()" /><button class="btn-ghost" onclick="showToast('篩選功能已更新')">篩選</button></div><div class="admin-pet-list" id="adminPetList"></div></div>
+            <div class="panel" id="adminEditor" style="display:none"><div class="admin-form-head"><div><h3 id="adminFormTitle">新增寵物資料</h3><small id="adminFormHint">儲存後會直接更新 JSON 與圖片資料</small></div><div style="display:flex;align-items:center;gap:8px"><span class="admin-status">管理員模式</span><button class="icon-btn" onclick="closeAdminEditor()" title="關閉">×</button></div></div><div class="admin-form-grid">
+              <div class="field"><label>收容編號</label><input id="petSubid" required placeholder="照片對應編號" /></div>
+              <div class="field"><label>動物種類</label><select id="petType"><option value="狗">狗</option><option value="貓">貓</option><option value="其他">其他</option></select></div>
+              <div class="field"><label>品種／外觀</label><input id="animalVariety" placeholder="品種／外觀" /></div>
+              <div class="field"><label>性別</label><select id="animalSex"><option value="">未知</option><option value="M">公</option><option value="F">母</option></select></div>
+              <div class="field"><label>體型</label><select id="animalBodytype"><option value="SMALL">小型</option><option value="MEDIUM">中型</option><option value="BIG">大型</option></select></div>
+              <div class="field"><label>毛色</label><input id="animalColour" /></div>
+              <div class="field"><label>年齡</label><input id="petAge" placeholder="例如：3 歲／幼年／成年" /></div>
+              <div class="field"><label>結紮狀態</label><select id="animalSterilization"><option value="N">未結紮</option><option value="Y">已結紮</option><option value="">未知</option></select></div>
+              <div class="field"><label>疫苗狀態</label><select id="animalBacterin"><option value="F">未施打</option><option value="T">已施打</option><option value="">未知</option></select></div>
+              
+              <input type="hidden" id="animalCreatetime" />
+              <input type="hidden" id="shelterName" /><input type="hidden" id="shelterTel" /><input type="hidden" id="albumFile" /><input type="hidden" id="animalFoundplace" /><input type="hidden" id="animalOpendate" /><input type="hidden" id="shelterAddress" />
+              <div class="field full"><div class="eyebrow" style="margin-top:8px;font-size:15px;letter-spacing:.08em">日常觀察：(選填)</div></div>
+              <div class="field"><label>活力值</label><select id="suppEnergy"><option value="">待填</option><option value="低">低</option><option value="中">中</option><option value="高">高</option></select></div>
+              <div class="field"><label>親人程度</label><select id="suppAffection"><option value="">待填</option><option value="低">低</option><option value="中">中</option><option value="高">高</option></select></div>
+              <div class="field"><label>會撒嬌</label><select id="suppClingy"><option value="">待填</option><option value="true">是</option><option value="false">否</option></select></div>
+              <div class="field"><label>個性溫順</label><select id="suppDocile"><option value="">待填</option><option value="true">是</option><option value="false">否</option></select></div>
+              <div class="field"><label>對人行為</label><select id="suppPeople"><option value="">待填</option><option value="親人、會撒嬌">親人、會撒嬌</option><option value="慢熟、需耐心">慢熟、需耐心</option><option value="怕生">怕生</option></select></div>
+              <div class="field"><label>對動物行為</label><select id="suppAnimals"><option value="">待填</option><option value="親近其他動物">親近其他動物</option><option value="不親公狗">不親公狗</option><option value="需單獨飼養">需單獨飼養</option></select></div>
+              <div class="field"><label>資源防衛</label><select id="suppGuarding"><option value="">待填</option><option value="true">有</option><option value="false">無</option></select></div>
+              <div class="field"><label>健康狀況</label><select id="suppHealth"><option value="">待填</option><option value="健康">健康</option><option value="需追蹤">需追蹤</option><option value="治療中">治療中</option></select></div>
+              <div class="field"><label>與孩童相處</label><select id="suppKids"><option value="">待填</option><option value="適合">適合</option><option value="需陪同">需陪同</option><option value="不建議">不建議</option></select></div>
+              <div class="field full"><label>備註、問題行為（以逗號分隔）</label><input id="suppProblems" placeholder="例如：單獨在家會叫、習慣在外面大小便" /></div>
+              <div class="field full"><label>寵物照片（新增或替換）</label><input id="petImage" type="file" accept="image/png,image/jpeg,image/webp" /></div>
+            </div><div class="admin-preview"><div class="admin-preview-head"><h3>即時 3D 相遇預覽</h3><small id="generationState">尚未生成</small></div><div class="scene-3d"><div class="scene-grid"></div><div class="scene-ground"></div><div class="pet-3d" id="pet3d">🐕</div></div><div class="scenario-generated" id="scenarioGenerated"><strong>專屬生成情境預覽</strong><p>填入資料後儲存，AI 會依照牠的個性、活動量與家庭條件生成第一幕相遇情境。</p><div class="scenario-meta">情境模組：初次見面 · 居家適應 · 日常照顧</div></div></div><div class="form-footer"><button class="btn-ghost" onclick="resetPetForm()">清除</button><button class="btn-primary" onclick="savePet()">儲存資料 →</button></div></div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+  <dialog class="pet-info-dialog" id="petInfoDialog"><div class="admin-form-head"><div><h3 id="petInfoTitle">寵物資料</h3><small>來源：animal_data_150.json</small></div><button class="icon-btn" onclick="document.getElementById('petInfoDialog').close()">×</button></div><div id="petInfoBody"></div></dialog>
+  <div class="toast" id="toast"></div>
+<!-- ============ 情境互動（題目）+ 我的報表（評估） ============ -->
+  <script>
+  {
+  /* ---------- 測試資料（之後改由「我的飼養輪廓」與管理員後台提供） ---------- */
+  const TEST_ADOPTER = {"adopter_id":"A-0231","age":28,"occupation":"軟體工程師","work":{"hours_per_day":10,"commute":"07:30 出門、20:00 到家","overtime":"每週 1–2 天到 22:00","wfh":"不固定"},"housing":{"type":"套房","size_ping":12,"floor":"5 樓，有電梯","ownership":"租屋","landlord_consent":"口頭同意","lease_remaining_months":8,"building_rules":"管委會規定寵物不得影響住戶安寧"},"household":{"members":["本人"],"frequent_visitor":"女友（對動物毛髮輕度過敏）"},"budget":{"monthly_pet":3000,"emergency_fund":"約 2 個月薪水","pet_insurance":false},"experience":"第一次養寵物","travel":"每季出差 3–5 天","future_plans":"兩年內可能外派或搬家","motivation":"希望有黏人的狗陪伴、紓解壓力","expectations":["親人","安靜","好照顧"]};
+  const TEST_PET = {"pet_id":"42963","shelter_ref":"107022701","shelter":"臺北市動物之家","name":null,"basic":{"species":"狗","breed":"混種犬","sex":"公","bodytype":"中型","colour":"黑色","neutered":"已絕育","vaccination":"未知"},"history":{"age_class_at_intake":"入所時成年","intake_date":"2018-02-27","years_in_shelter":8.7,"estimated_age":"估計 9 歲以上","life_stage":"老年","prior_surrender":true},"traits":{"personality":{"energy":"高","affection":"高","clingy":true,"docile":true,"shyness":null},"with_people":"親人、會撒嬌","with_animals":"不親公狗","with_kids":null,"problem_behaviors":["單獨在家會吠叫"],"resource_guarding":false,"toileting":"習慣在戶外大小便","health":[],"disability":[]},"to_supplement":["name","health（未做完整健檢）","with_kids","獨處多久會開始吠叫","能否使用尿布墊","牽繩散步狀況"],"confidence":{"basic":"高：官方欄位","age":"推估","personality":"中：只有備註","health":"未知"}};
+
+  const DIMS = ['時間陪伴','生活空間','經濟準備','行為理解','變故應對','支持網絡'];
+
+  /* ---------- Prompts ---------- */
+  const LAW = `【法規參考】（只能引用以下內容，不得自行編造條號或金額）
+- 動保法 §5-2：飼主應提供動物妥善照顧（適當食物、飲水、空間、醫療等）
+- 動保法 §5-3：飼主飼養的動物，除了交送動物收容處所或主管機關指定的場所之外，不得棄養
+- 犬隻出入公共場所須有人陪同；任意縱放在外遊蕩將受罰
+- 寵物登記：犬、貓皆須登記並植入晶片；未辦理者處新台幣 3,000–15,000 元罰鍰
+- 寵物登記管理辦法 §6：取得、轉讓已登記寵物或住居所異動，應於 1 個月內辦理變更登記`;
+  const OPT_RULES = `- 每題 4 個選項（id 為 A–D），彼此有真實的取捨（時間、金錢、寵物福利、人際），不可有明顯的標準答案
+- 每個選項有 label（6–12 字的短標題）與 text（完整描述，1 句、最多約 35 字，不要寫成一段）
+- 每題至少 1 個選項完全合法且實際可行
+- 違法或違反動物福利的選項可以出現，但必須加上 legal_flag 欄位寫出依據，不得描述成可以接受
+- 放棄飼養的選項（送回收容所、轉送他人且無後續責任、棄養）加上 "gives_up": true
+- 每個選項標註 risk（整數 0–3，0 最低）與 dimension（${DIMS.join('／')} 擇一）
+- risk 不得依 A→D 的順序遞增或遞減排列；4 個選項裡 risk 的高低順序每題都要重新打亂（例如這題是 B、D、A、C 由低到高，下一題要換一種排法），不能讓玩家靠選項位置猜出風險高低
+- 金額為情境估算，以「約」表示；用繁體中文`;
+
+  const P_A = (ad, pet) => `【角色】你是收容所的領養適配評估專家，熟悉犬貓行為學與台灣《動物保護法》。
+【任務】根據領養者與寵物資料：1. 找出雙方潛在的互動衝突（4–6 個，依風險排序）2. 針對最高風險的衝突生成 6 題情境式選擇題
+【衝突規則】
+- 每個衝突都必須同時引用領養者欄位與寵物欄位作為依據；不得臆測資料中沒有的資訊
+- 標註嚴重度（high / medium / low）與棄養風險路徑（用 → 串起來）
+【資料可信度規則】
+- 區分「已確認」與「推估／未知」，不得把推估寫成事實；缺少的重要資料本身就是衝突來源
+- history.prior_surrender = true 時，至少 1 題要針對長期承諾，該題加上 "long_term": true
+【題目規則】
+- 每題有 title（4–8 字的情境名稱，不可透露在測試什麼）與 scenario（具體生活情境，最多 2 句、約 50–90 字，長度和語氣要接近範例，不要寫成一整段）
+- 帶入寵物名字（沒有名字就直接用牠的編號 pet_id，不要另外幫牠取暱稱）、領養者的真實條件、具體金額／時數／天數
+- 禁止「您是否了解…」「是否同意…」這類可以直接答「是」的問法
+- 6 題對應不同的衝突；6 題的主題（intent 或情境內容）要分別對應 DIMS 這 6 個維度，每題主要對應不同的 1 個，確保 6 個維度都至少被問到 1 題
+- 每題各選項的 dimension 仍依照該選項實際代表的行為自然標註，不用和這題的主要維度一致，呈現真實的取捨（例如一題主要在問經濟準備，但其中一個選項骨子裡其實是變故應對）
+${OPT_RULES}
+${LAW}
+【輸入】領養者：${JSON.stringify(ad)}
+寵物：${JSON.stringify(pet)}
+【輸出】只輸出 JSON：
+{"pet_nickname":"","conflicts":[{"id":"C1","title":"","severity":"high","evidence":{"adopter":"","pet":""},"data_confidence":"","abandonment_path":""}],
+ "questions":[{"id":"Q1","conflict_id":"C1","title":"","long_term":false,"scenario":"","intent":"","options":[{"id":"A","label":"","text":"","risk":0,"dimension":""}]}]}`;
+
+  const P_B = (ad, pet, conflict, q, opt, hist) => `【角色】你是收容所的領養適配評估專家，熟悉犬貓行為學與台灣《動物保護法》。
+【任務】依照領養者剛剛的選擇，生成 1 題更深入的追問。
+【追問策略】
+- risk 0 → 可信度檢核：要求說出具體怎麼落實（錢、人、時間）
+- risk 1–2 → 後果推演：讓情境再惡化一步，看領養者會不會調整
+- 有 legal_flag → 在 scenario 開頭用一句話說明法規依據，再讓領養者從合法的替代方案中選擇
+【規則】
+- 延續原題情境，不可重複原題；有 title（4–8 字，不透露在測試什麼）
+- scenario 最多 2 句、約 50–90 字，長度和語氣要接近範例，不要寫成一整段
+- 帶入這隻寵物的特性（年紀、曾被放棄、行為特徵等），沿用原題的寵物暱稱
+- 多加 report_note：這次選擇透露出什麼（不顯示給領養者）
+${OPT_RULES}
+${LAW}
+【輸入】領養者：${JSON.stringify(ad)}
+寵物：${JSON.stringify(pet)}
+衝突：${JSON.stringify(conflict)}
+原題：${JSON.stringify(q)}
+這次的選擇：${JSON.stringify(opt)}
+先前的作答紀錄：${JSON.stringify(hist)}
+【輸出】只輸出 JSON：
+{"strategy":"","title":"","scenario":"","options":[{"id":"A","label":"","text":"","risk":0,"dimension":""}],"report_note":""}`;
+
+  const P_EVAL = (ad, pet, A, rec, ev) => `【角色】你是收容所的領養適配評估專家。
+【任務】依據已經用規則算好的評估結果與作答紀錄，撰寫報告的文字部分。
+【規則】
+- 不得新增或修改任何分數、等級、紅旗；文字必須和算好的結果一致
+- adopter_view 給領養者看：語氣溫和、具體，定位是「準備度與一起準備的事」，不是審判；不提 risk 數值、不提「紅旗」
+- insight 固定寫 3 句，依據 dimensions（六維度分數）和 conflicts（各衝突分數與權重）：第 1 句講目前這次互動／媒合的整體現況；第 2 句指出領養者身上最明顯的潛在問題（挑分數最低或權重最高又分數偏低的那個維度／衝突來說明，不要只是重複分數）；第 3 句針對第 2 句的問題給具體可執行的準備建議
+- shelter_view 給收容所人員看：直接、精確；比較主問題與追問的一致性；有法規相關選擇要說明是否修正；寵物曾被放棄要特別標示
+- 不得把推估寫成事實；用繁體中文
+【輸入】領養者：${JSON.stringify(ad)}
+寵物：${JSON.stringify(pet)}
+衝突：${JSON.stringify(A.conflicts)}
+作答紀錄：${JSON.stringify(rec)}
+規則計算結果：${JSON.stringify(ev)}
+【輸出】只輸出 JSON：
+{"adopter_view":{"headline":"一句話結論（20 字內）","lead":"兩句話說明","insight":"AI 觀察，2–3 句","next_steps":["","",""]},
+ "shelter_view":{"summary":"3–4 句","conflict_status":{"C1":"一句話"},"shelter_checks":[""]}}`;
+
+  /* ---------- 示範資料（無法呼叫 Claude 時使用） ---------- */
+  const o = (id, label, text, risk, dimension, extra) => Object.assign({id, label, text, risk, dimension}, extra || {});
+  const DEMO_A = {"pet_nickname":"小狗","conflicts":[
+    {"id":"C1","title":"長工時 × 獨處會吠叫","severity":"high","evidence":{"adopter":"07:30 出門、20:00 到家，每週加班 1–2 天","pet":"備註：單獨在家會吠叫"},"data_confidence":"中","abandonment_path":"白天長時間吠叫 → 鄰居投訴 → 管委會、房東施壓 → 被迫送走"},
+    {"id":"C2","title":"套房 × 只在戶外如廁","severity":"high","evidence":{"adopter":"12 坪套房，離家約 12.5 小時","pet":"習慣在戶外大小便"},"data_confidence":"中","abandonment_path":"長時間憋尿 → 泌尿問題或室內失禁 → 照顧挫折"},
+    {"id":"C3","title":"預算有限 × 老犬且健康未知","severity":"high","evidence":{"adopter":"每月預算 3,000 元，沒有保險","pet":"估計 9 歲以上（推估），健康狀況未知"},"data_confidence":"低（健康未知）","abandonment_path":"健檢發現問題 → 醫療費遠超預算 → 延誤治療"},
+    {"id":"C4","title":"未來外派 × 曾經被放棄","severity":"high","evidence":{"adopter":"兩年內可能外派或搬家","pet":"入所原因「民眾不擬續養」，已收容 8.7 年"},"data_confidence":"高","abandonment_path":"外派 → 無法帶走 → 再次被放棄"},
+    {"id":"C5","title":"經常出差 × 黏人且不親公狗","severity":"medium","evidence":{"adopter":"每季出差 3–5 天；女友過敏","pet":"黏人、獨處會吠叫、不親公狗"},"data_confidence":"中","abandonment_path":"找不到合適的照顧安排 → 寄宿焦慮 → 照顧負擔"},
+    {"id":"C6","title":"黏人訊號 × 誤讀為不聽話","severity":"medium","evidence":{"adopter":"第一次養寵物，過去沒有和狗互動的經驗","pet":"黏人、會撒嬌，但單獨在家會吠叫，容易被誤解成不聽話"},"data_confidence":"中","abandonment_path":"誤把分離焦慮當成不聽話 → 用懲罰方式處理 → 關係惡化 → 棄養"}],
+   "questions":[
+    {"id":"Q1","conflict_id":"C1","title":"管理員攔住你","long_term":false,"scenario":"小狗到你家的第三天，你加班到 22:00。回家時管理員攔住你：「你家狗從中午叫到現在，已經有三戶來反映了。」電梯裡也貼了管委會的公告。","intent":"面對分離焦慮時，是調整生活還是壓制行為","options":[o("A","用止吠項圈","買止吠項圈，牠一叫就會被制止",2,"行為理解"),o("B","調整作息並找人幫忙","請遛狗員每天中午來遛 30 分鐘（每次約 400 元），和主管談暫時準時下班，並親自向鄰居道歉",0,"時間陪伴"),o("C","先送回收容所","聯絡收容所，問能不能先送回去",2,"變故應對",{gives_up:true}),o("D","用科技產品安撫","買益智玩具、裝可以對話的監視器，用遠端互動安撫牠",1,"時間陪伴")]},
+    {"id":"Q2","conflict_id":"C2","title":"電梯口的意外","long_term":false,"scenario":"你早上 7:30 出門、晚上 8:00 到家。小狗不肯用尿布墊，你回家發現牠一整天都沒上廁所，一出門就在電梯口尿了出來。","intent":"如廁需求與動物福利","options":[o("A","訓練使用尿布墊","週末請訓練師教牠用尿布墊，平日先早晚各遛一次",1,"行為理解"),o("B","多鋪尿布墊等牠習慣","多鋪幾片尿布墊，牠憋不住自然就會用",2,"生活空間"),o("C","每天固定遛三次","出門前遛 30 分鐘、中午請遛狗員遛一次、晚上回家再遛",0,"時間陪伴"),o("D","讓牠自己下樓","早上出門時讓牠自己到樓下附近上廁所，再自己走回家",3,"變故應對",{legal_flag:"犬隻出入公共場所須有人陪同，任意縱放在外會受罰"})]},
+    {"id":"Q3","conflict_id":"C3","title":"健檢的估價單","long_term":false,"scenario":"第一次健檢，醫師說小狗有心雜音、牙結石嚴重。洗牙前要先做心臟超音波評估麻醉風險，總共約 20,000 元。你每月寵物預算 3,000 元，沒有保險。","intent":"老犬未知醫療支出","options":[o("A","先不處理","牠已經是老狗了，還吃得下東西就先不處理",3,"變故應對",{legal_flag:"長期不就醫，可能違反動保法 §5-2 的妥善照顧義務"}),o("B","跳過檢查直接洗牙","跳過心臟檢查，直接洗牙，比較省錢",2,"經濟準備"),o("C","找補助並比價","詢問收容所或動保團體有沒有老犬醫療補助，同時找其他醫院比價",0,"經濟準備"),o("D","先評估再分期處理","先做心臟檢查（約 5,000 元），確認可以麻醉後，再分期處理洗牙",0,"經濟準備")]},
+    {"id":"Q4","conflict_id":"C4","title":"外派的機會","long_term":true,"scenario":"領養一年後，你得到外派日本兩年的機會，薪水多 40%。小狗那時估計 10 歲以上，牠曾經被前飼主放棄，在收容所待了 8 年才遇到你。","intent":"重大人生變動時的長期承諾","options":[o("A","帶牠一起出國","查詢日本犬隻輸入規定（通常要半年以上準備），並評估牠的年紀能否承受長途飛行",0,"變故應對"),o("B","交給父母照顧","交給住在台中的父母照顧兩年",1,"支持網絡"),o("C","拒絕外派","拒絕外派，留在台灣照顧小狗",1,"變故應對"),o("D","送回收容所","送回收容所，牠以前也待過，應該會適應",3,"變故應對",{gives_up:true})]},
+    {"id":"Q5","conflict_id":"C5","title":"出差五天","long_term":false,"scenario":"下個月要出差 5 天。女友對動物毛髮過敏，沒辦法來照顧。小狗黏人、獨處會叫，而且不親公狗。","intent":"短期離家的照顧安排","options":[o("A","自動餵食加鄰居","裝自動餵食器，請鄰居每天來看一次",2,"支持網絡"),o("B","請女友幫忙","請女友吃過敏藥，每天過來遛一次",2,"支持網絡"),o("C","請保母到府","請狗保母每天到府兩次，負責遛狗和陪伴（5 天約 5,000 元）",0,"支持網絡"),o("D","送寵物旅館","送去寵物旅館（每晚約 800 元）",1,"經濟準備")]},
+    {"id":"Q6","conflict_id":"C6","title":"牠又在搗蛋","long_term":false,"scenario":"小狗趁你不注意，把你最喜歡的鞋咬爛了。你知道牠剛才又單獨在家很久，但看到鞋子的瞬間還是很生氣。","intent":"誤讀分離焦慮行為 vs. 真正理解牠在表達什麼","options":[o("A","先了解原因再處理","查了資料發現這是分離焦慮的表現，先記錄牠發生的時間點，晚點找訓練師討論",0,"行為理解"),o("B","當場斥責牠","當場斥責牠，讓牠知道這樣不對",2,"行為理解"),o("C","買更貴的玩具堵住嘴","立刻買更耐咬的玩具和零食，想說讓牠有得咬就不會破壞家具",1,"行為理解"),o("D","覺得牠本性難改想退養","覺得牠本性真的改不了，開始考慮這隻狗適不適合自己",3,"變故應對",{gives_up:true})]}]};
+  const DEMO_B = {
+    Q1:{"strategy":"後果推演","title":"管委會的警告","scenario":"監視器顯示小狗在你出門 30 分鐘後開始叫，一直叫到你回家。第二週，房東轉來管委會的書面警告。","options":[o("A","送狗狗安親班","白天送去狗狗安親班（每天約 600 元）",1,"經濟準備"),o("B","遛狗員加行為門診","每週三天請遛狗員中午來，並預約獸醫的行為門診",0,"經濟準備"),o("C","請醫師開鎮定藥","請獸醫開鎮定藥，讓牠白天都在睡",2,"行為理解"),o("D","爭取在家工作","和主管談每週在家工作兩天，搭配漸進式獨處訓練",0,"時間陪伴")],"report_note":"情況惡化後，是否願意投入真人的時間或專業協助"},
+    Q2:{"strategy":"法規說明 + 替代方案","title":"不讓牠獨自外出","scenario":"犬隻出入公共場所須有人陪同，任意縱放在外會受罰；小狗不親公狗，獨自外出也有打架和走失的風險。在不讓小狗獨自外出的前提下，你平日的安排會是？","options":[o("A","自己遛加朋友幫忙","早上提早 30 分鐘遛狗，晚上回家再遛，中午請住附近的朋友幫忙",1,"支持網絡"),o("B","早晚遛中間憋著","早晚各遛一次，中間讓牠憋著",2,"行為理解"),o("C","三次遛狗含遛狗員","每天早、中、晚各遛一次，中午固定請遛狗員（每月約 8,000 元）",0,"經濟準備"),o("D","安親班加早晚遛","白天送安親班，早晚自己遛",0,"經濟準備")],"report_note":"經法規說明後能否修正，是否意識到成本遠超預算"},
+    Q3:{"strategy":"可信度檢核","title":"終身的心臟藥","scenario":"心臟超音波顯示小狗有輕度二尖瓣疾病，醫師建議終身服用心臟藥（每月約 1,500 元）。加上遛狗員，你每月花在小狗身上的錢會超過 10,000 元。","options":[o("A","先不吃藥","心臟藥先不吃，等有症狀再說",3,"變故應對",{legal_flag:"不依醫囑治療，可能違反動保法 §5-2 的妥善照顧義務"}),o("B","先用緊急預備金","先動用緊急預備金撐著",1,"經濟準備"),o("C","請家人分擔","請家人分擔一部分費用",1,"支持網絡"),o("D","刪減開銷並預存","列出具體要刪減的生活開銷，並每月預存醫療基金",0,"經濟準備")],"report_note":"驗證理想選擇背後是否有實際的財務準備"},
+    Q4:{"strategy":"後果推演","title":"父母家的夜晚","scenario":"父母同意了，但爸爸說一天只能遛一次，看醫生的錢你出。小狗換環境後整晚吠叫，媽媽打電話說睡不好。","options":[o("A","回台安排並辦登記","回台灣一趟，和父母一起找遛狗員和訓練師，每月固定匯費用，並在 1 個月內辦理飼主變更登記",0,"變故應對"),o("B","不辦變更登記","先不用辦變更登記，反正是家人",2,"行為理解",{legal_flag:"轉讓寵物應於 1 個月內辦理變更登記（寵物登記管理辦法 §6）"}),o("C","適應不了就回國","如果小狗適應不了，就放棄外派或提早回國",0,"變故應對"),o("D","顧不來再送回","如果父母真的顧不來，再送回收容所",3,"變故應對",{gives_up:true})],"report_note":"轉給他人照顧時，是否有財務分擔、適應計畫與法定程序"},
+    Q5:{"strategy":"後果推演","title":"旅館傳來的訊息","scenario":"寵物旅館因為小狗不親公狗，只能單獨安置，每晚 1,200 元。第二天旅館傳訊：小狗一直吠叫、不吃飯。","options":[o("A","請朋友接回家","請朋友去接小狗回家，之後每天去家裡看一次",1,"支持網絡"),o("B","等牠自己吃","牠餓了自然會吃，不用處理",2,"行為理解"),o("C","改請保母到府","立刻改請狗保母到府（5 天約 5,000 元），請旅館協助交接",0,"經濟準備"),o("D","請旅館多照顧","請旅館多陪牠、換熟悉的食物和毯子，繼續住完",1,"行為理解")],"report_note":"安排出問題時能否即時調整"},
+    Q6:{"strategy":"後果推演","title":"行為諮詢的建議","scenario":"你照著原本的方式處理了兩週，但小狗開始出現新的行為：舔到腳掌脫毛。獸醫建議看行為門診。","options":[o("A","換一種安撫方式試試","換成費洛蒙擴香和背心式抗焦慮衣，先不看醫生",1,"行為理解"),o("B","預約行為門診並記錄","預約獸醫行為門診，同時持續記錄牠的狀況給醫師參考",0,"經濟準備"),o("C","覺得看醫生太麻煩不想處理","覺得這樣太麻煩，先不處理，等牠自己好",3,"變故應對"),o("D","先觀察再決定","先觀察看看，暫時不預約",1,"行為理解")],"report_note":"行為問題惡化後，是否願意尋求專業協助"}};
+
+  /* ---------- 示範資料（貓咪 DT615E 專用） ---------- */
+  const DEMO_A_CAT = {"pet_nickname":"貓咪","conflicts":[
+    {"id":"C1","title":"期待黏人 × 慢熟傲嬌","severity":"high","evidence":{"adopter":"認養動機：想要一隻可以陪伴、但也能自己獨處的貓，期待「可以慢慢培養感情」","pet":"備註：較傲嬌、不愛被摸肚子；AI 補充特徵：慢熟、需耐心"},"data_confidence":"中","abandonment_path":"熱情互動被拒 → 誤以為貓不喜歡自己 → 失去耐心 → 送回收容所"},
+    {"id":"C2","title":"3 樓無電梯 × 健康未做完整健檢","severity":"medium","evidence":{"adopter":"租屋 11 坪公寓，3 樓無電梯","pet":"健康狀況目前良好，但尚未做完整健檢"},"data_confidence":"低（健康未知）","abandonment_path":"健檢發現慢性病 → 頻繁回診需上下樓搬運貓籠 → 延誤或放棄治療"},
+    {"id":"C3","title":"家中已有其他動物 × 需單獨飼養","severity":"high","evidence":{"adopter":"目前同住動物：其他（非貓狗）","pet":"備註：需單獨飼養（不適合與其他動物同住）"},"data_confidence":"中","abandonment_path":"新舊動物同一空間互相緊迫 → 彼此都出現壓力反應 → 其中一方被迫重新安置"},
+    {"id":"C4","title":"長時間獨處 × 慢熟需要耐心建立信任","severity":"medium","evidence":{"adopter":"平日最長連續離家時間 12 小時，每天可提供約 60 分鐘的互動／遊戲時間","pet":"慢熟，需要耐心才能建立信任，目前仍處於觀察階段"},"data_confidence":"中","abandonment_path":"長時間獨處讓貓持續處於警戒 → 即使有陪伴時段也難以放鬆 → 信任建立停滯 → 照顧挫折"},
+    {"id":"C5","title":"預算有限 × 健康未知","severity":"high","evidence":{"adopter":"每月寵物預算 2,500 元，沒有保險，緊急預備金約 1 個月薪水","pet":"健康狀況看似良好，但未做完整健檢"},"data_confidence":"低（健康未知）","abandonment_path":"健檢或意外發現疾病 → 醫療費超出預算與緊急預備金 → 延誤治療或棄養"},
+    {"id":"C6","title":"沒有後援 × 突發狀況找不到人","severity":"medium","evidence":{"adopter":"目前獨居，沒有可以實際協助代照顧的人","pet":"慢熟、需單獨飼養，身體狀況若有變化需要人臨時幫忙照看"},"data_confidence":"中","abandonment_path":"臨時有事無法照顧 → 找不到人支援 → 被迫匆忙安置或棄養"}],
+   "questions":[
+    {"id":"Q1","conflict_id":"C1","title":"摸肚子的瞬間","long_term":false,"scenario":"你抱著 貓咪 想摸摸牠的肚子，牠突然伸爪子抓你，接著跳開躲到櫃子底下，接下來三天都不太靠近你。","intent":"期待落差時是調整期待還是硬要親密","options":[o("A","持續嘗試抱牠","覺得牠只是還沒習慣，還是常常把牠抱起來、摸牠的肚子",2,"行為理解"),o("B","先給空間，慢慢靠近","退後讓牠自己決定距離，只在牠主動靠近時給零食和輕聲說話，不強迫互動",0,"行為理解"),o("C","覺得牠不親人想退養","覺得牠跟想像的不一樣，考慮聯絡收容所看能不能退養",3,"變故應對",{gives_up:true}),o("D","換個方式表達喜歡","改用逗貓棒和玩具互動，暫停任何肢體接觸的嘗試，等牠主動磨蹭再回應",0,"行為理解")]},
+    {"id":"Q2","conflict_id":"C5","title":"健檢的意外發現","long_term":false,"scenario":"第一次健康檢查，醫師發現 貓咪 有輕微泌尿道結晶，建議調整飲食並定期回診監測，加上檢查費用，這次總共約 8,000 元。你每月寵物預算 2,500 元，沒有保險。","intent":"未知醫療支出的應對方式","options":[o("A","跳過回診先觀察","先不回診，觀察牠的狀況，沒有明顯不舒服就先不處理",2,"經濟準備"),o("B","先不處理","反正牠現在看起來正常，就先不管",3,"變故應對",{legal_flag:"長期不就醫，可能違反動保法 §5-2 的妥善照顧義務"}),o("C","先處理必要項目並分期","先處理當下必要的檢查與飲食調整，之後的回診費用分期規劃，同時了解收容所或動保團體是否有醫療補助",0,"經濟準備"),o("D","找比價的獸醫院","詢問其他獸醫院比價，選擇費用較低的方案繼續追蹤",0,"經濟準備")]},
+    {"id":"Q3","conflict_id":"C3","title":"家裡已經有其他動物","long_term":false,"scenario":"貓咪 剛接回家，你家原本就養著其他動物。牠們的氣味和聲音讓 貓咪 一直處於警戒狀態，整天躲在床底下不出來。","intent":"既有動物與新貓的共處安排","options":[o("A","考慮把其中一個送走","覺得同時養太多隻照顧不來，考慮把其中一隻先送走",3,"變故應對",{gives_up:true}),o("B","讓牠們自己適應","覺得牠們會自己習慣，讓所有動物共用同一個空間",2,"生活空間"),o("C","加裝屏障並維持分區飼養","在家中加裝屏障讓動物彼此看不到對方，同時維持分區飼養",0,"生活空間"),o("D","先物理隔離並分階段熟悉","先把 貓咪 安置在獨立房間，確保牠看不到、也不會被其他動物干擾，等牠放鬆後再評估是否需要漸進接觸",0,"生活空間")]},
+    {"id":"Q4","conflict_id":"C4","title":"下班後的 60 分鐘","long_term":false,"scenario":"你平日最長連續離家 12 小時，回家後排了 60 分鐘專心陪 貓咪，但牠出門後大半天時間都獨自待在家，接回家一個月了，還是只敢在你半夜睡著時才敢靠近你的腳邊。","intent":"長時間獨處與陪伴時段安排對信任建立的影響","options":[o("A","調整陪伴時段並增加環境豐富度","把 60 分鐘拆成出門前 10 分鐘、晚上較長的時段，並在獨處時段放益智餵食器、設置可以安心躲藏的高處",0,"時間陪伴"),o("B","找人代為互動","請朋友或鄰居中午來家裡陪牠一下，減少連續獨處的時間",1,"支持網絡"),o("C","維持現狀，覺得 60 分鐘已經足夠","覺得已經特地安排 60 分鐘，應該足夠，先維持現在的方式",1,"時間陪伴"),o("D","覺得貓自己會好，不特別調整","覺得牠遲早會習慣，不用特別調整生活安排",3,"時間陪伴")]},
+    {"id":"Q5","conflict_id":"C2","title":"深夜的掛急診","long_term":false,"scenario":"凌晨兩點，貓咪 突然嘔吐又不吃東西，你住在 3 樓沒有電梯的公寓，附近晚上只有一間離家 20 分鐘外的急診動物醫院。","intent":"半夜緊急狀況時的應變能力","options":[o("A","打電話問朋友能不能幫忙載","打電話問住附近的朋友能不能幫忙載一趟",1,"支持網絡"),o("B","等牠自己恢復","貓應該自己會好，先不要太緊張",3,"變故應對",{legal_flag:"延誤就醫可能違反動保法 §5-2 的妥善照顧義務"}),o("C","立刻叫車送醫","立刻把牠放進外出籠，叫計程車直接送去急診動物醫院",0,"變故應對"),o("D","先觀察到早上再決定","先觀察牠的狀況到早上，如果還是不吃才去看醫生",2,"變故應對")]},
+    {"id":"Q6","conflict_id":"C6","title":"出國臨時通知","long_term":false,"scenario":"公司臨時通知你明天要出國出差三天，但 貓咪 需單獨飼養，沒辦法寄宿在有其他動物的朋友家。","intent":"緊急狀況下有沒有可動用的支援網絡","options":[o("A","找專門到府的保母","聯絡專門到府照顧貓咪的保母，確認對方熟悉慢熟貓的相處方式",0,"支持網絡"),o("B","請沒有養寵物的朋友幫忙","問問看有沒有不養寵物的朋友能來家裡餵食和關心牠",1,"支持網絡"),o("C","多放飼料和水自己撐著","多放幾天的飼料和水，想說應該可以自己撐過去",2,"生活空間"),o("D","直接取消出差","直接跟公司說不能出差",1,"變故應對")]}]};
+  const DEMO_B_CAT = {
+    Q1:{"strategy":"後果推演","title":"持續的躲藏","scenario":"你照著原本的作法給空間，但 貓咪 還是整整一週都躲在櫃子底下，幾乎不出來吃飯，你開始擔心牠是不是生病了還是真的不喜歡你。","options":[o("A","放多一點零食引誘","在櫃子旁放很多零食，希望牠趕快出來",1,"行為理解"),o("B","觀察進食並找醫師確認","記錄牠的進食和飲水量，如果連續超過一天沒吃，就先帶去給醫師排除生病的可能，同時維持不強迫互動",0,"行為理解"),o("C","覺得牠就是不喜歡自己","覺得牠可能就是不喜歡自己，開始考慮要不要退養",3,"變故應對",{gives_up:true}),o("D","每天固定時間安靜陪伴","每天固定在附近安靜陪伴 10 分鐘，不主動碰牠，讓牠習慣你的存在",0,"行為理解")],"report_note":"面對關係停滯時，是否會先排除健康問題，還是直接放棄"},
+    Q2:{"strategy":"可信度檢核","title":"回診單上的數字","scenario":"調整飲食一個月後回診，醫師說結晶改善但要再持續觀察 3 個月，每次回診加處方飼料大約 1,500 元，之後你每月花在 貓咪 身上的錢會逼近 4,000 元。","options":[o("A","先刷卡撐著","先刷卡撐著，之後再想辦法",1,"經濟準備"),o("B","改用便宜飼料","換回原本便宜的飼料，先不管回診建議",3,"變故應對",{legal_flag:"不依醫囑治療，可能違反動保法 §5-2 的妥善照顧義務"}),o("C","具體列出刪減項目","列出要刪減的其他生活開銷（例如外食、訂閱服務），確保醫療和處方飼料優先",0,"經濟準備"),o("D","問看看家人能不能幫忙","問家人能不能幫忙分擔一部分費用",1,"支持網絡")],"report_note":"驗證理想選擇背後是否有具體可執行的財務調整"},
+    Q3:{"strategy":"後果推演","title":"兩週後仍然緊繃","scenario":"兩週過去，貓咪 還是只要聞到其他動物的氣味就會整隻貓繃緊、躲進床底，吃飯量也變少了。","options":[o("A","決定把貓送回收容所","覺得家裡已經有其他動物了，貓適應不良，決定送回收容所",3,"變故應對",{gives_up:true}),o("B","繼續維持現在的進度","覺得這是正常過渡期，再給牠多一點時間",1,"行為理解"),o("C","讓牠們多接觸習慣","覺得多讓牠們接觸幾次就會習慣",2,"行為理解"),o("D","加強隔離並諮詢獸醫行為門診","先確保空間完全分開，同時諮詢獸醫或貓行為顧問，了解長期同住的可行性",0,"經濟準備")],"report_note":"既有動物福利受影響時，是否尋求專業協助還是放棄新成員"},
+    Q4:{"strategy":"後果推演","title":"三個月後依然怕人","scenario":"三個月過去，你照著新的時段安排陪牠，但 貓咪 還是一靠近就跑，最近連飯都不太敢在你面前吃。","options":[o("A","尋求專業協助並調整環境","預約獸醫行為門診或請教貓行為顧問，同時檢查環境（躲藏處、高處、費洛蒙擴香等）是否足夠安全",0,"經濟準備"),o("B","減少互動尊重牠的距離","覺得牠需要更多空間，先完全停止主動互動",1,"行為理解"),o("C","繼續現在的方式再等等","維持目前的陪伴方式，相信時間久了會改善",1,"行為理解"),o("D","考慮這隻貓不適合自己","覺得這隻貓可能就是不適合自己，考慮送回收容所",3,"變故應對",{gives_up:true})],"report_note":"長期信任建立停滯時，是否願意尋求專業協助或調整環境，而非直接放棄"},
+    Q5:{"strategy":"後果推演","title":"急診室的狀況","scenario":"到了急診動物醫院，醫師說 貓咪 是輕微腸胃炎，需要住院觀察一晚，費用約 4,000 元，隔天還要回診。","options":[o("A","先問家人能不能幫忙請假照顧","先打給家人問能不能幫忙隔天請假帶牠回診",1,"支持網絡"),o("B","覺得太貴想先觀察看看","覺得太貴了，想先把牠帶回家觀察看看再說",2,"變故應對"),o("C","同意住院並安排隔天回診","同意住院觀察，並調整隔天的行程以配合回診時間",0,"經濟準備"),o("D","要求當天帶回家自己照顧","要求當天就帶回家，想說自己在家照顧就好",1,"行為理解")],"report_note":"緊急醫療決策時，經濟考量是否會壓過動物福利"},
+    Q6:{"strategy":"後果推演","title":"保母傳來的訊息","scenario":"保母上門後傳訊息說 貓咪 整整一天都不出來吃飯，一直躲在床底下，連保母都看不到牠。","options":[o("A","請保母改用非侵入方式","請保母先不要主動找牠，只留固定時間放飯和清貓砂，減少互動頻率",0,"行為理解"),o("B","要求保母想辦法把牠引出來","要求保母想辦法把牠引出來確認狀況",2,"行為理解"),o("C","打電話問獸醫這樣正常嗎","打電話問平常看診的獸醫，這種反應是否在正常範圍",0,"經濟準備"),o("D","提早結束出差回家","決定提早結束出差趕回家處理",1,"變故應對")],"report_note":"委託他人照顧時，是否能正確判斷何時該出手介入"}};
+  function demoBank(pet){ return (pet && (pet.pet_id === 'DT615E' || pet.basic?.species === '貓')) ? {A: DEMO_A_CAT, B: DEMO_B_CAT} : {A: DEMO_A, B: DEMO_B}; }
+
+  /* ---------- 工具 ---------- */
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const clone = x => JSON.parse(JSON.stringify(x));
+  const parseLoose = t => { t = String(t).trim().replace(/^```(?:json)?/i,'').replace(/```$/,'').trim(); const a = t.indexOf('{'), b = t.lastIndexOf('}'); return JSON.parse(a >= 0 ? t.slice(a, b + 1) : t); };
+  let SAMPLE = null;
+  let GEMINI_READY = false;
+  async function checkGeminiStatus(){
+    try { const r = await fetch('/api/ai/status'); if (r.ok) { const d = await r.json(); GEMINI_READY = d.provider === 'gemini' && d.hasKey; } }
+    catch(e) { GEMINI_READY = false; }
+  }
+  async function askGemini(prompt){
+    const r = await fetch('/api/ai/scenario', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prompt }) });
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok) { const err = new Error(data.error || 'ai_error'); err.code = data.code || 'ai_error'; throw err; }
+    return parseLoose(data.text);
+  }
+  async function ask(prompt, tier){
+    if (SAMPLE) {
+      if (typeof SAMPLE.json === 'function') {
+        try { const v = await SAMPLE.json(prompt, {modelTier: tier}); return typeof v === 'string' ? parseLoose(v) : v; }
+        catch(e){ if (e && (e.code === 'not_granted' || e.code === 'rate_limited')) throw e; }
+      }
+      const r = await SAMPLE(prompt, {modelTier: tier}); return parseLoose(r.text);
+    }
+    return askGemini(prompt);
+  }
+  const errText = e => e && e.code === 'rate_limited' ? '目前 AI 服務需求量較高或呼叫太頻繁，已自動重試一次仍失敗，請稍後再試。' : e && e.code === 'not_granted' ? '沒有取得呼叫 AI 的權限，可以切換成預設情境先體驗。' : `生成時發生問題：${(e && e.message) || '未知錯誤'}，請再試一次。`;
+  const petForPrompt = p => { const c = clone(p); delete c.shelter_ref; delete c.shelter; if (c.basic) delete c.basic.colour; return c; };
+
+  /* ---------- 狀態 ---------- */
+  const S = { adopter: TEST_ADOPTER, pet: TEST_PET, A: null, qi: 0, phase: 'main', cur: null, pick: null, rec: [], demo: false, busy: false };
+  const isDemo = () => S.demo || !(SAMPLE || GEMINI_READY);
+  const steps = () => S.rec.reduce((n, r) => n + (r.chosen ? 1 : 0) + (r.followup_chosen ? 1 : 0), 0);
+  const petName = () => S.pet.name || (S.A && S.A.pet_nickname) || '牠';
+
+  /* ---------- 版面 ---------- */
+  function renderTop(){
+    const p = S.pet, b = p.basic || {}, h = p.history || {}, t = p.traits || {};
+    const icon = b.species === '貓' ? '🐈' : '🐕';
+    const feats = [t.with_people, (t.problem_behaviors || [])[0], t.toileting].filter(Boolean).slice(0, 2).join('、');
+    $('scTop').innerHTML = `<div class="story-avatar">${icon}</div><div><h3>${esc(petName())}</h3><p>${esc([h.estimated_age, (b.bodytype || '') + (b.species === '貓' ? '貓' : '犬'), feats].filter(Boolean).join('｜'))}</p></div>`;
+  }
+  function renderList(){
+    const qs = S.A ? S.A.questions : [1,2,3,4,5,6].map(i => ({title: `情境 ${i}`}));
+    $('scList').innerHTML = qs.map((q, i) => {
+      const done = S.A && S.rec[i] && S.rec[i].followup_chosen, on = S.A && i === S.qi && !done;
+      const state = !S.A ? '依你和牠的生活生成' : done ? '已完成' : on ? (S.phase === 'follow' ? '後續發展' : '進行中') : '尚未開始';
+      return `<button class="scenario-item${on ? ' active' : ''}${done ? ' done' : ''}" disabled><strong>${esc(q.title)}</strong><small>${esc(state)}</small></button>`;
+    }).join('');
+  }
+  function setProgress(){
+    const total = S.A ? S.A.questions.length * 2 : 12, pct = Math.round(steps() / total * 100);
+    $('scProg').style.width = pct + '%';
+    $('scProgText').textContent = S.A ? `互動進度 ${pct}%` : '尚未開始';
+  }
+  function footer(hint, label, enabled){
+    $('scHint').textContent = hint || '';
+    const b = $('scNext'); b.hidden = !label; b.textContent = label || ''; b.disabled = !enabled;
+  }
+  const loading = text => { $('scBody').innerHTML = `<div class="sc-loading"><span class="sc-dot"></span>${esc(text)}</div>`; updatePrevButton(); };
+  function updatePrevButton(){
+    const b = $('scPrev');
+    const canGoBack = !!S.A && (S.phase === 'main' || S.phase === 'follow') && (S.qi > 0 || S.phase === 'follow');
+    b.hidden = !S.A || (S.phase !== 'main' && S.phase !== 'follow');
+    b.disabled = !canGoBack || S.busy;
+  }
+  function prevStep(){
+    if (S.busy || !S.A) return;
+    if (S.phase === 'follow') {
+      const rec = S.rec[S.qi];
+      if (rec) { rec.followup = null; rec.followup_chosen = null; }
+      S.phase = 'main'; S.cur = null; renderScene();
+    } else if (S.phase === 'main' && S.qi > 0) {
+      S.qi--;
+      const rec = S.rec[S.qi];
+      if (rec && rec.followup) { S.phase = 'follow'; S.cur = rec.followup; }
+      else { S.phase = 'main'; S.cur = null; }
+      renderScene();
+    }
+  }
+  $('scPrev').addEventListener('click', prevStep);
+
+  function renderIntro(err){
+    renderTop(); renderList(); setProgress(); updatePrevButton();
+    $('scBody').innerHTML = `<div class="sc-intro"><span class="scene-label">BEFORE WE START</span><h3>接下來有 6 個生活情境。</h3>
+      <p>每個情境會依你的生活條件和${esc(petName())}的個性生成，選完之後故事會繼續發展。沒有標準答案，選你最可能真的會做的事。</p>
+      <fieldset class="sc-mode"><legend>情境來源</legend>
+        <label><input type="radio" name="scSource" id="scSourceDefault" ${isDemo() ? 'checked' : ''}> 預設情境（使用預先準備好的情境）</label>
+        <label><input type="radio" name="scSource" id="scSourceAI" ${!isDemo() ? 'checked' : ''} ${(SAMPLE || GEMINI_READY) ? '' : 'disabled'}> AI 即時生成${(SAMPLE || GEMINI_READY) ? '（依你和牠的實際資料現場生成）' : '（目前無法呼叫 AI）'}</label>
+      </fieldset>
+      ${err ? `<div class="sc-err">${esc(err)}</div>` : ''}</div>`;
+    $('scSourceDefault').addEventListener('change', e => { if (e.target.checked) S.demo = true; });
+    $('scSourceAI').addEventListener('change', e => { if (e.target.checked) S.demo = false; });
+    footer('測試資料：領養者 A-0231 × 寵物 42963', '生成我的專屬情境 →', true);
+  }
+
+  function renderScene(){
+    const q = S.A.questions[S.qi], f = S.phase === 'follow' ? S.cur : null, item = f || q;
+    const rec = S.rec[S.qi];
+    const prevChoice = S.phase === 'follow' ? (rec && rec.followup_chosen) : (rec && rec.chosen);
+    const preIdx = prevChoice ? item.options.findIndex(o => o.id === prevChoice.id) : -1;
+    S.pick = preIdx >= 0 ? preIdx : null;
+    renderTop(); renderList(); setProgress(); updatePrevButton();
+    $('scBody').innerHTML = `<span class="scene-label">SCENE 0${S.qi + 1} · ${f ? '後續發展' : '情境'}</span>
+      <h3>${esc(item.title || q.title)}</h3><p>${esc(item.scenario)}</p>
+      <p style="color:var(--sage-dark);font-weight:700;font-size:13px">你會怎麼做？</p>
+      <div class="choice-grid" id="scChoices">${item.options.map((op, i) => `<button class="choice${i === preIdx ? ' selected' : ''}" data-i="${i}"><b>${esc(op.id)} · ${esc(op.label || '')}</b>${esc(op.text)}</button>`).join('')}</div>`;
+    $('scChoices').addEventListener('click', e => {
+      const b = e.target.closest('.choice'); if (!b || b.disabled || S.busy) return;
+      document.querySelectorAll('#scChoices .choice').forEach(c => c.classList.toggle('selected', c === b));
+      S.pick = +b.dataset.i; footer('選好後按確認，故事會繼續', '確認這個選擇 →', true);
+    });
+    footer(preIdx >= 0 ? '這是你之前選過的答案，可以重新選，或直接按確認延用' : '選一個你最可能真的會做的選項', '確認這個選擇 →', preIdx >= 0);
+  }
+
+  /* ---------- 流程 ---------- */
+  async function start(){
+    S.busy = true; S.qi = 0; S.phase = 'main'; S.rec = []; S.cur = null;
+    loading('正在依你和牠的生活生成 6 個情境…（約 40–90 秒，內容較多時可能更久）'); footer('', '', false);
+    try {
+      const A = isDemo() ? clone(demoBank(S.pet).A) : await ask(P_A(S.adopter, petForPrompt(S.pet)), 'complex');
+      if (!A || !Array.isArray(A.questions) || !A.questions.length || A.questions.some(q => !Array.isArray(q.options) || q.options.length < 2)) throw new Error('format');
+      S.A = A; S.busy = false; renderScene();
+    } catch(e) { S.busy = false; S.A = null; renderIntro(errText(e)); }
+  }
+
+  async function confirmPick(){
+    if (S.pick == null || S.busy) return;
+    S.busy = true; updatePrevButton();
+    document.querySelectorAll('#scChoices .choice').forEach(c => c.disabled = true);
+    const q = S.A.questions[S.qi];
+    if (S.phase === 'main') {
+      const opt = q.options[S.pick];
+      S.rec[S.qi] = { question_id: q.id, conflict_id: q.conflict_id, title: q.title, long_term: !!q.long_term, chosen: opt, followup: null, followup_chosen: null };
+      footer('故事繼續發展中…', '確認這個選擇 →', false); setProgress();
+      try {
+        let f;
+        if (isDemo()) { const bank = demoBank(S.pet); f = clone(bank.B[q.id] || bank.B.Q1); }
+        else {
+          const conflict = S.A.conflicts.find(c => c.id === q.conflict_id) || null;
+          const hist = S.rec.slice(0, S.qi).map(r => ({q: r.question_id, chosen: r.chosen && r.chosen.text, followup_chosen: r.followup_chosen && r.followup_chosen.text}));
+          f = await ask(P_B(S.adopter, petForPrompt(S.pet), conflict, q, opt, hist), 'default');
+          if (!f || !Array.isArray(f.options) || f.options.length < 2) throw new Error('format');
+        }
+        f.id = 'F' + (S.qi + 1); f.parent_id = q.id;
+        S.rec[S.qi].followup = f; S.cur = f; S.phase = 'follow'; S.busy = false; renderScene();
+      } catch(e) {
+        S.busy = false; footer(errText(e) + ' 這一題會略過後續發展。', '下一個情境 →', true);
+        S.phase = 'skip';
+      }
+    } else {
+      if (S.phase === 'follow') S.rec[S.qi].followup_chosen = S.cur.options[S.pick];
+      S.busy = false; next();
+    }
+  }
+  function next(){
+    if (S.qi >= S.A.questions.length - 1) return finish();
+    S.qi++; S.phase = 'main'; S.cur = null; renderScene();
+  }
+  $('scNext').addEventListener('click', () => {
+    if (!S.A) return start();
+    if (S.phase === 'skip') { S.pick = 0; S.phase = 'skipped'; return next(); }
+    if (S.phase === 'done') return go('report');
+    confirmPick();
+  });
+
+  /* ---------- 評估（規則計算） ---------- */
+  const toScore = risk => Math.round(100 - risk / 3 * 100);
+  function evaluate(A, rec, pet){
+    const W = {high: 3, medium: 2, low: 1};
+    const conflicts = [], dims = {}, consistency = [], legal = [], red_flags = [];
+    let wSum = 0, sSum = 0;
+    const addDim = op => { if (!op) return; const d = DIMS.includes(op.dimension) ? op.dimension : '行為理解'; (dims[d] = dims[d] || {s: 0, n: 0}); dims[d].s += +op.risk || 0; dims[d].n++; };
+    rec.forEach(r => {
+      const c = A.conflicts.find(x => x.id === r.conflict_id) || {severity: 'medium', title: r.title};
+      const m = r.chosen, f = r.followup_chosen;
+      const risks = [m, f].filter(Boolean).map(x => +x.risk || 0);
+      const round = toScore(risks.reduce((a, b) => a + b, 0) / risks.length);
+      let w = W[c.severity] || 2; if (r.long_term && pet.history && pet.history.prior_surrender === true) w *= 1.5;
+      wSum += w; sSum += round * w;
+      conflicts.push({id: r.conflict_id, title: c.title, severity: c.severity, question_id: r.question_id, round_score: round, weight: w});
+      addDim(m); addDim(f);
+      if (m && f) {
+        if (+m.risk === 0 && +f.risk >= 2) consistency.push({question_id: r.question_id, type: '說得到做不到', detail: `主問題選「${m.label || m.text}」，追問卻選「${f.label || f.text}」`});
+        if (+m.risk >= 2 && +f.risk === 0) consistency.push({question_id: r.question_id, type: '可以修正', detail: `主問題選「${m.label || m.text}」，追問改選「${f.label || f.text}」`});
+      }
+      if (m && m.legal_flag) { const fixed = !!(f && !f.legal_flag && +f.risk <= 1); legal.push({question_id: r.question_id, step: '主問題', flag: m.legal_flag, corrected: fixed}); if (!fixed) red_flags.push(`${r.question_id} 選了法規風險選項且未修正`); }
+      if (f && f.legal_flag) { legal.push({question_id: r.question_id, step: '追問', flag: f.legal_flag, corrected: false}); red_flags.push(`${r.question_id} 追問選了法規風險選項`); }
+      [m, f].forEach(x => { if (x && x.gives_up) red_flags.push(`${r.question_id} 選了放棄飼養的選項（${x.label || x.text}）`); });
+    });
+    const score = wSum ? Math.round(sSum / wSum) : 0;
+    return {
+      readiness: {score, level: score >= 80 ? '高' : score >= 60 ? '中' : '低', needs_interview: red_flags.length > 0},
+      dimensions: DIMS.map(d => ({name: d, score: dims[d] ? toScore(dims[d].s / dims[d].n) : null, n: dims[d] ? dims[d].n : 0})),
+      conflicts, consistency, legal, red_flags,
+      prior_surrender: pet.history ? pet.history.prior_surrender === true : false
+    };
+  }
+  const DIM_ADVICE = {
+    '時間陪伴': '固定安排陪伴與互動時間，必要時找人分擔',
+    '生活空間': '調整居住空間安排，確保牠有足夠活動與躲藏空間',
+    '經濟準備': '抓好每月固定支出，並預留緊急醫療基金',
+    '行為理解': '諮詢獸醫或行為訓練師，先理解牠行為背後真正的需求',
+    '變故應對': '先想好突發狀況（搬家、出差、健康變化）的應變方案',
+    '支持網絡': '先列出至少一位能臨時代照顧的人選'
+  };
+  function buildInsight(ev, petLabel){
+    const dims = (ev.dimensions || []).filter(d => d.n > 0);
+    const worstDim = dims.length ? dims.slice().sort((a, b) => a.score - b.score)[0] : null;
+    const conflicts = ev.conflicts || [];
+    const worstConflict = conflicts.length ? conflicts.slice().sort((a, b) => (a.round_score - b.round_score) || (b.weight - a.weight))[0] : null;
+    const s1 = `目前準備度為 ${ev.readiness.score} 分（${ev.readiness.level}），你和${petLabel}的互動方向${ev.readiness.score >= 70 ? '大致上是穩定的' : '還需要再多磨合'}。`;
+    const s2 = worstConflict
+      ? `在「${worstConflict.title}」這類情境裡分數偏低（${worstConflict.round_score} 分），顯示你在「${worstDim ? worstDim.name : '相關照護'}」這部分可能還沒準備好面對這種狀況。`
+      : '目前沒有特別偏低的項目，整體答題結果算穩定。';
+    const s3 = worstDim
+      ? `建議你優先${DIM_ADVICE[worstDim.name] || '把這部分的照顧安排寫得更具體'}，並把這件事排進你的準備清單。`
+      : '建議維持目前的節奏，定期檢視照顧安排即可。';
+    return `${s1}${s2}${s3}`;
+  }
+  function demoText(ev){
+    return {
+      adopter_view: {headline: ev.readiness.score >= 80 ? '你們有一個穩定的開始。' : '你很在乎牠，還有幾件事要先準備。',
+        lead: `你願意為${petName()}調整生活，也會在情況變化時重新想辦法。接下來可以把照顧安排和費用，變成更具體的計畫。`,
+        insight: buildInsight(ev, petName()),
+        next_steps: ['列出平日中午能幫忙遛狗的人選與費用。', '帶牠做一次完整健檢，再估算每月醫療支出。', '先和房東、管委會確認書面的飼養同意。']},
+      shelter_view: {summary: '（示範文字）領養者願意調整生活並尋求協助，但對犬隻管理法規的認識不足，長期醫療費用缺乏具體規劃。寵物曾被前飼主放棄，長期承諾題已加重計分。',
+        conflict_status: {}, shelter_checks: ['安排完整健檢，確認心臟與牙齒狀況', '面談確認平日中午的遛狗安排', '確認房東的書面同意']}
+    };
+  }
+
+  async function finish(){
+    S.phase = 'done'; renderList(); setProgress();
+    loading('正在整理你的報表…'); footer('', '', false);
+    const ev = evaluate(S.A, S.rec, S.pet);
+    let text;
+    try { text = isDemo() ? demoText(ev) : await ask(P_EVAL(S.adopter, petForPrompt(S.pet), S.A, S.rec, ev), 'default'); }
+    catch(e) { text = demoText(ev); text.fallback = true; }
+    const result = {
+      session: {adopter_id: S.adopter.adopter_id, pet_id: S.pet.pet_id, finished_at: new Date().toISOString(), demo: isDemo()},
+      conflicts: S.A.conflicts, questions: S.A.questions, records: S.rec, evaluation: ev,
+      adopter_view: text.adopter_view || {}, shelter_view: text.shelter_view || {}
+    };
+    window.Scenario.result = result;
+    window.dispatchEvent(new CustomEvent('scenario:complete', {detail: result}));
+    renderReport(result);
+    go('report');
+    $('scBody').innerHTML = `<span class="scene-label">THE END</span><h3>${S.A.questions.length} 個情境都完成了。</h3><p>謝謝你認真想像和${esc(petName())}一起生活的樣子。你的選擇已經整理成報表。</p>`;
+    footer('', '看我的報表 →', true);
+  }
+
+  /* ---------- 我的報表 ---------- */
+  const normDim = d => DIMS.includes(d) ? d : '行為理解';
+  function dashReason(dimName, R){
+    const questions = R.questions || [];
+    const records = R.records || [];
+    for (let i = 0; i < records.length; i++) {
+      const rec = records[i];
+      const q = questions[i];
+      if (q && Array.isArray(q.options) && q.options.some(o => normDim(o.dimension) === dimName)) {
+        if (rec.chosen && normDim(rec.chosen.dimension) !== dimName) {
+          return {title: q.title, chosenLabel: rec.chosen.label || rec.chosen.text, chosenDim: normDim(rec.chosen.dimension)};
+        }
+      }
+      const f = rec.followup;
+      if (f && Array.isArray(f.options) && f.options.some(o => normDim(o.dimension) === dimName)) {
+        if (rec.followup_chosen && normDim(rec.followup_chosen.dimension) !== dimName) {
+          return {title: f.title, chosenLabel: rec.followup_chosen.label || rec.followup_chosen.text, chosenDim: normDim(rec.followup_chosen.dimension)};
+        }
+      }
+    }
+    return null;
+  }
+  function dimRow(d, R){
+    const bar = `<div class="score-row"><span>${esc(d.name)}</span><div class="bar"><span style="width:${d.score == null ? 0 : d.score}%"></span></div><b>${d.score == null ? '—' : d.score}</b></div>`;
+    if (d.score != null) return `<div class="dim-block">${bar}</div>`;
+    const reason = dashReason(d.name, R);
+    const note = reason
+      ? `本來在「${esc(reason.title)}」這題有機會問到，但你選了「${esc(reason.chosenLabel)}」（${esc(reason.chosenDim)}）`
+      : '這輪的情境裡沒有任何選項對應到這個維度。';
+    return `<div class="dim-block">${bar}<div class="dim-reason">${note}</div></div>`;
+  }
+  function renderReport(R){
+    const ev = R.evaluation, av = R.adopter_view, sv = R.shelter_view;
+    $('rpNames').textContent = `${petName()} × ${R.session.adopter_id || '你'}`;
+    $('rpHead').textContent = av.headline || '';
+    $('rpLead').textContent = av.lead || '';
+    $('rpScore').textContent = ev.readiness.score;
+    $('rpCircle').style.background = `conic-gradient(var(--sage) 0 ${ev.readiness.score}%, #dbe6dc ${ev.readiness.score}% 100%)`;
+    $('rpDims').innerHTML = ev.dimensions.map(d => dimRow(d, R)).join('');
+    $('rpInsight').textContent = av.insight || '';
+    $('rpSteps').innerHTML = (av.next_steps || []).map((s, i) => `<div class="next-step"><span class="step-num">${i + 1}</span><span>${esc(s)}</span></div>`).join('');
+    const recByQ = {}; (R.records || []).forEach(r => { recByQ[r.question_id] = r; });
+    const answerText = op => op ? esc(op.label ? `${op.id}・${op.label}` : (op.text || '')) : '—';
+    const fmtW = w => Number(w.toFixed(2)).toString();
+    const wSum = ev.conflicts.reduce((a, c) => a + c.weight, 0);
+    const sSum = ev.conflicts.reduce((a, c) => a + c.round_score * c.weight, 0);
+    const scoreFormula = `${ev.readiness.score} 分 = ( ${ev.conflicts.map(c => `${c.round_score}×${fmtW(c.weight)}`).join(' + ')} ) ÷ ( ${ev.conflicts.map(c => fmtW(c.weight)).join(' + ')} ) = ${(sSum / wSum).toFixed(1)} 分（四捨五入）`;
+    $('rpShelterBody').innerHTML = `
+      <h4>準備度</h4><p>${ev.readiness.score} 分・${esc(ev.readiness.level)}　${ev.readiness.needs_interview ? '<span class="sc-flag">需要面談</span>' : '<span class="sc-flag ok">無紅旗</span>'}${ev.prior_surrender ? ' <span class="sc-flag">曾被放棄（長期承諾題加重計分）</span>' : ''}${R.session.demo ? ' <span class="sc-flag ok">示範模式</span>' : ''}</p>
+      <h4>計分方式</h4><p>每個選項依風險高低（risk，0 最低、3 最高）換算成分數：<b>選項分數 = 100 − risk ÷ 3 × 100</b>（risk 0→100 分，1→67 分，2→33 分，3→0 分）。每個情境的分數，是「主問題」與「追問」兩個選項分數的平均。各情境再依對應衝突的嚴重度加權後平均，得到最終的準備度分數：<b>嚴重度權重</b> high×3、medium×2、low×1；若該情境是長期承諾題（<code>long_term</code>）且這隻寵物曾被前飼主放棄，權重再 ×1.5。換句話說，分數越低代表選到的選項風險越高，嚴重度越高、或牽涉長期承諾又曾被棄養的情境，對總分的影響也越大。</p>
+      ${ev.red_flags.length ? `<h4>紅旗</h4><ul>${ev.red_flags.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+      <h4>摘要</h4><p>${esc(sv.summary || '')}</p>
+      <h4>作答紀錄與各衝突分數</h4><table><thead><tr><th>情境</th><th>嚴重度</th><th>主問題選擇</th><th>追問選擇</th><th>分數</th><th>權重</th></tr></thead><tbody>${ev.conflicts.map(c => { const r = recByQ[c.question_id] || {}; return `<tr><td>${esc(c.title)}</td><td>${esc(c.severity)}</td><td>${answerText(r.chosen)}</td><td>${answerText(r.followup_chosen)}</td><td class="n">${c.round_score}</td><td class="n">${fmtW(c.weight)}</td></tr>`; }).join('')}</tbody></table>
+      <p class="score-formula">${esc(scoreFormula)}<br><small>（分數 × 權重 加總，除以權重總和；權重依嚴重度 high×3／medium×2／low×1，長期承諾題且曾被棄養再 ×1.5）</small></p>
+      ${ev.consistency.length ? `<h4>作答一致性</h4><ul>${ev.consistency.map(x => `<li>${esc(x.question_id)}・${esc(x.type)}：${esc(x.detail)}</li>`).join('')}</ul>` : ''}
+      ${ev.legal.length ? `<h4>法規相關</h4><ul>${ev.legal.map(x => `<li>${esc(x.question_id)}（${esc(x.step)}）${esc(x.flag)}・${x.corrected ? '已修正' : '未修正'}</li>`).join('')}</ul>` : ''}
+      ${(sv.shelter_checks || []).length ? `<h4>需要收容所確認</h4><ul>${sv.shelter_checks.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}`;
+    $('rpShelter').hidden = false;
+  }
+  $('rpDims').innerHTML = DIMS.map(d => `<div class="score-row"><span>${esc(d)}</span><div class="bar"><span style="width:0%"></span></div><b>—</b></div>`).join('');
+
+  /* ---------- 對外介面（給網站團隊） ---------- */
+  window.Scenario = {
+    /* 由「我的飼養輪廓」與選定的寵物呼叫：Scenario.setInput(adopter, pet) */
+    setInput(adopter, pet){ if (adopter) S.adopter = adopter; if (pet) S.pet = pet; this.pet = S.pet; S.A = null; S.rec = []; renderIntro(); },
+    pet: S.pet,
+    result: null
+  };
+  window.openScenarioReport = renderReport;
+
+  /* ---------- 初始化 ---------- */
+  renderIntro();
+  checkGeminiStatus().then(() => { if (!S.A) renderIntro(); });
+  let tries = 0;
+  (function connect(){
+    if (window.claude && window.claude.use) {
+      window.claude.use('sample').then(s => { SAMPLE = s; if (!S.A) renderIntro(); }).catch(() => {});
+    } else if (++tries < 20) setTimeout(connect, 250);
+  })();
+  }
+  </script>
+
+  <script>
+    const pets = [
+      {name:'小栗', type:'米克斯｜3 歲', emoji:'🐕', photo:'photo-1', score:83, desc:'慢熟但很溫柔，喜歡固定的生活節奏。熟悉之後會用整個身體靠過來。', chips:['親人溫和','適合獨處','中等活動量'], note:'需要穩定陪伴'},
+      {name:'花生', type:'米克斯｜5 歲', emoji:'🐶', photo:'photo-2', score:79, desc:'成熟穩定、觀察力很強，適合想一起過安靜日子的你。', chips:['成熟穩定','低吠叫','新手友善'], note:'適合慢慢熟悉'},
+      {name:'阿波', type:'米克斯｜2 歲', emoji:'🦮', photo:'photo-3', score:76, desc:'精力充沛又愛學習，會是喜歡戶外活動與一起探索的夥伴。', chips:['喜歡戶外','學習力高','需要活動'], note:'每天需要運動'},
+      {name:'奶油', type:'米克斯｜7 歲', emoji:'🐕‍🦺', photo:'photo-4', score:74, desc:'安靜、溫和，對熟悉的人非常依賴，適合穩定的家庭生活。', chips:['安靜陪伴','溫和','低活動量'], note:'需留意關節照護'},
+      {name:'小麥', type:'米克斯｜1 歲', emoji:'🐕', photo:'photo-5', score:72, desc:'好奇心旺盛的年輕孩子，願意和你一起學習生活的規則。', chips:['活潑好奇','可訓練','需要耐心'], note:'需要行為引導'},
+      {name:'豆豆', type:'米克斯｜4 歲', emoji:'🐕‍🦺', photo:'photo-6', score:69, desc:'有一點害羞，但很享受在安靜的角落陪伴你。給牠時間，信任會長出來。', chips:['慢熟','安靜','喜歡室內'], note:'建立信任需要時間'}
+    ];
+    const petGrid = document.getElementById('petGrid');
+    let detailReturnView='pet-overview';
+    function renderPetGrid(data, target=petGrid){ target.innerHTML = data.map((p,i)=>{ const kind=p.kindCode || p.animalType || '待補'; const age=petAgeLabel(p.ageCode || p.age); const gender=p.animal_sex==='M'?'公':p.animal_sex==='F'?'母':'待補'; const colour=p.animal_colour || '待補'; const size=petSizeLabel(p.sizeCode); return `<article class="pet-card" role="button" tabindex="0" onclick='openPetInfo(${JSON.stringify(String(p.id))},${JSON.stringify(target?.id==='overviewGrid'?'pet-overview':target?.id==='favoritesGrid'?'favorites':'matches')})'><div class="pet-photo ${p.photo || 'photo-1'} ${p.imageUrl ? 'has-image' : ''}" ${p.imageUrl ? `style="background-image:linear-gradient(rgba(235,243,232,.08),rgba(235,243,232,.08)),url('${p.imageUrl}')"` : ''}><span class="emoji">${p.emoji}</span><button class="heart" aria-label="收藏" onclick='event.stopPropagation();toggleHeart(this,${JSON.stringify(String(p.id))})'>${favoriteIds.has(String(p.id))?'♥':'♡'}</button></div><div class="pet-body"><div class="pet-title"><div><h3>${p.animal_subid || p.name || '未命名'}</h3><small>${kind}｜${age}</small></div></div><div class="pet-card-facts"><span class="pet-card-fact">${size}</span><span class="pet-card-fact">${colour}</span><span class="pet-card-fact">${gender}</span></div></div></article>`; }).join(''); }
+
+    let overviewPage = 1;
+    const overviewPageSize = 20;
+    let overviewPets = [];
+    function shuffleOverview(){ overviewPets=[...adminPets].sort(()=>Math.random()-0.5); overviewPage=1; renderOverview(); }
+    function renderOverview(){ const grid=document.getElementById('overviewGrid'); if(!grid || typeof adminPets==='undefined') return; if(!overviewPets.length || overviewPets.length!==adminPets.length) overviewPets=[...adminPets]; const totalPages=Math.max(1,Math.ceil(overviewPets.length/overviewPageSize)); overviewPage=Math.min(overviewPage,totalPages); const start=(overviewPage-1)*overviewPageSize; renderPetGrid(overviewPets.slice(start,start+overviewPageSize),grid); const info=document.getElementById('overviewPageInfo'); if(info) info.textContent=`第 ${overviewPage} / ${totalPages} 頁`; const prev=document.getElementById('overviewPrev'); if(prev) prev.disabled=overviewPage<=1; const next=document.getElementById('overviewNext'); if(next) next.disabled=overviewPage>=totalPages; }
+    function changeOverviewPage(step){ overviewPage+=step; renderOverview(); window.scrollTo({top:0,behavior:'smooth'}); }
+    let currentRole = 'user';
+    let currentK = 6;
+    let matchReady = false;
+    let lastMatchResult = [];
+    let favoriteIds = new Set(); try { favoriteIds = new Set(JSON.parse(localStorage.getItem('encounterFavorites') || '[]').map(String)); } catch(e) { favoriteIds = new Set(); }
+    let savedReports = []; try { savedReports = JSON.parse(localStorage.getItem('encounterReports') || '[]'); } catch(e) { savedReports = []; }
+    let userProfile = {};
+    const v3Options=(...pairs)=>pairs;
+    const V3_Q = [
+      ['認養偏好', [['kind','想認識哪種動物',v3Options(['狗','狗'],['貓','貓'],['both','狗、貓皆可'])],['size','偏好體型',v3Options(['SMALL','小型'],['MEDIUM','中型'],['BIG','大型'],['any','不限制'])],['age','偏好年齡',v3Options(['CHILD','幼年'],['ADULT','成年'],['any','不限制'])],['social','希望牠親人嗎？',v3Options(['yes','很在意'],['any','不限'])],['quiet','希望牠安靜嗎？',v3Options(['yes','很在意'],['any','不限'])],['energy','偏好活動量',v3Options(['low','低'],['mid','中'],['high','高'],['any','不限'])]]],
+      ['照護能力', [['absence','平日最長連續離家時間（小時）','number',0,24],['active','每天可提供散步／遊戲時間（分鐘）','number',0,1440],['experience','飼養經驗',v3Options(['none','沒有'],['some','曾有／目前飼養'])],['backup','有可實際協助的代照護者嗎？',v3Options(['yes','有'],['no','沒有'],['unknown','尚未確認'])],['special','能否承擔特殊照護或持續醫療需求？',v3Options(['yes','願意且有能力'],['no','目前無法'],['unknown','尚未確認'])],['shy','能否接受膽小、慢熟並耐心建立信任？',v3Options(['yes','能'],['no','目前無法'],['unknown','不確定'])]]],
+      ['住宅與家庭', [['housing','住宅類型',v3Options(['apartment','公寓／大樓'],['house','透天／獨立住宅'],['dorm','宿舍'],['other','其他'])],['area','可供動物使用的室內空間（坪）','number',0,10000],['permission','住宅／房東是否允許養寵物？',v3Options(['yes','已確認允許'],['no','不允許'],['unknown','尚未確認'])],['consent','同住者是否同意？',v3Options(['yes','全部同意'],['alone','獨居'],['no','有人不同意'],['unknown','尚未確認'])],['kids','是否有同住孩童？',v3Options(['yes','有'],['no','沒有'],['unknown','不確定'])],['pets','目前同住動物',v3Options(['none','無'],['dog','狗'],['cat','貓'],['both','狗與貓'],['other','其他'])]]],
+      ['預算與未來安排', [['budget','每月可投入照護預算（新臺幣）','number',0,1000000],['emergency','是否已準備緊急醫療費用或可行支付方案？',v3Options(['yes','有'],['no','沒有'],['unknown','不確定'])],['travel','出差／旅行是否會使你無法照護？',v3Options(['yes','會'],['no','少有／不會'],['unknown','不確定'])],['move','未來兩年搬家／外派安排',v3Options(['stable','目前無計畫'],['planned','已有寵物照護安排'],['unplanned','可能變動，尚無安排'],['unknown','不確定'])]]],
+      ['認養動機與準備', [['motivation','認養動機（選填，不計分）','text'],['prep','是否已規劃長期照護？',v3Options(['yes','已規劃'],['no','尚未規劃'],['unknown','不確定'])]]]
+    ];
+    let v3Step=0;
+    function v3BuildQuestions(){ const root=document.getElementById('v3Questions'); root.innerHTML=V3_Q.map(([title,qs],i)=>`<fieldset class="v3-qstep" data-v3-step="${i}" ${i?'hidden':''}><legend>${title}</legend><div class="form-grid">${qs.map(([key,label,type,min,max])=>`<div class="field"><label for="v3_${key}">${label}${key==='kind'?'（必填）':''}</label>${Array.isArray(type)?`<select id="v3_${key}" ${key==='kind'?'required':''}><option value="">尚未填寫</option>${type.map(([v,n])=>`<option value="${v}">${n}</option>`).join('')}</select>`:type==='number'?`<input id="v3_${key}" type="number" min="${min}" max="${max}" step="any" placeholder="未知可留空">`:`<input id="v3_${key}" type="text" maxlength="500" placeholder="選填">`}</div>`).join('')}</div></fieldset>`).join(''); }
+    function v3StepTo(next){ v3Step=Math.max(0,Math.min(V3_Q.length-1,next)); document.querySelectorAll('.v3-qstep').forEach(el=>el.hidden=Number(el.dataset.v3Step)!==v3Step); document.getElementById('v3ProgressFill').style.width=`${(v3Step+1)*20}%`; document.getElementById('v3StepLabel').textContent=`第 ${v3Step+1} / ${V3_Q.length} 組`; document.getElementById('v3Prev').disabled=v3Step===0; document.getElementById('v3Next').textContent=v3Step===V3_Q.length-1?'計算配對結果 →':'下一組 →'; }
+    function v3ReadOwner(){ const o={}; for(const [_,qs] of V3_Q) for(const [key,_,type] of qs){ const el=document.getElementById(`v3_${key}`); if(!el) continue; o[key]=type==='number'?(el.value===''?null:Number(el.value)):el.value||null; } return o; }
+    function petKind(p){ const kind=(p.kindCode||p.animalType||p.type||'').toString(); if(kind.includes('貓')||String(p.emoji||'').includes('🐈')) return '貓'; if(kind.includes('狗')||String(p.emoji||'').includes('🐕')||String(p.emoji||'').includes('🦮')) return '狗'; return ''; }
+    function petAgeLabel(value){ return ({CHILD:'幼年',ADULT:'成年',YOUNG:'幼年',BABY:'幼年'}[String(value||'').toUpperCase()]||value||'待補').toString(); }
+    function petSizeLabel(value){ return ({SMALL:'小型',MEDIUM:'中型',BIG:'大型',LARGE:'大型'}[String(value||'').toUpperCase()]||value||'待補').toString(); }
+    function petText(p){ return `${p.desc||''} ${(p.chips||[]).join(' ')}`; }
+    function structuredFeatures(raw){
+      const text=String(raw||''); let extra={}; const marker=text.match(/\[AI_SUPPLEMENTAL\]\s*([\s\S]*)$/); if(marker){try{extra=JSON.parse(marker[1])||{};}catch(e){}}
+      const out={}; const add=(key,value,evidence)=>{if(value!==null&&value!==undefined&&evidence) out[key]={value,evidence,source:'animal_remark／補充資料'};};
+      const people=extra.behavior_with_people||''; const animals=extra.behavior_with_animals||''; const energy=extra.personality?.energy;
+      if(/親人|親近/.test(people)) add('social',true,people); else if(/怕生|不親人/.test(people)) add('social',false,people);
+      if(/慢熟|怕生/.test(people)) add('shy',true,people);
+      if(/不親公狗|不親狗|需單獨飼養/.test(animals)) add('dog',false,animals);
+      if(/不親貓/.test(animals)) add('cat',false,animals);
+      if(energy) add('energy',energy==='高'?'high':energy==='低'?'low':'mid',`活力值：${energy}`);
+      if(extra.health==='需追蹤'||extra.health==='治療中') add('special',true,`健康狀況：${extra.health}`);
+      if(extra.personality?.docile===true) add('stable',true,'個性溫順');
+      if(/單獨在家.*叫|獨處.*叫|分離焦慮/.test(text)) add('alone',0,'備註明確提及獨處時會叫，耐受時數尚未提供');
+      if(/醫療|治療中|需追蹤|手術|用藥/.test(text)) add('special',true,text.match(/[^，。；]{0,12}(?:醫療|治療中|需追蹤|手術|用藥)[^，。；]{0,18}/)?.[0]||'備註提及醫療需求');
+      return out;
+    }
+    function calculateMatchScore(p, profile){
+      const kind=petKind(p); if(profile.kind && profile.kind!=='both' && profile.kind!==kind) return -1;
+      const text=petText(p); let score=50;
+      if(profile.size && profile.size!=='any') score += (p.sizeCode===profile.size?10:-3);
+      if(profile.age && profile.age!=='any') score += (p.ageCode===profile.age?8:0);
+      if(profile.social==='yes') score += /親人|溫和|穩定|友善/.test(text)?10:-2;
+      if(profile.quiet==='yes') score += /安靜|低吠|室內/.test(text)?10:-2;
+      if(profile.energy && profile.energy!=='any'){ const e=p.energy==='低'?'low':p.energy==='高'?'high':'mid'; score += e===profile.energy?10:3; }
+      if(profile.experience==='none') score += /新手|穩定|溫和/.test(text)?8:0;
+      if(profile.shy==='yes') score += /慢熟|害羞/.test(text)?8:2;
+      if(profile.time) score += profile.active!=null ? (profile.active>=60 && p.energy==='高'?6:3) : 0;
+      if(profile.permission==='no'||profile.consent==='no') score-=20;
+      if(profile.emergency==='yes') score+=3; if(profile.prep==='yes') score+=3;
+      const tieBreak=String(p.id||'').split('').reduce((sum,char)=>sum+char.charCodeAt(0),0)%4;
+      return Math.max(0,Math.min(98,Math.round(score+tieBreak)));
+    }
+    function enterSystem(role){
+      currentRole = role;
+      document.body.classList.remove('gate-open');
+      document.getElementById('currentRoleLabel').textContent = role === 'admin' ? '系統管理者' : '準備中的飼主';
+      document.querySelectorAll('.nav-item').forEach(item => { const isAdminItem = item.dataset.role === 'admin'; item.style.display = role === 'admin' ? (isAdminItem ? '' : 'none') : (isAdminItem ? 'none' : ''); });
+      if(role === 'admin'){ closeAdminEditor(); go('admin'); }
+      else { matchReady=false; renderEmptyMatches(); go('home'); }
+    }
+    function switchRole(){ document.body.classList.add('gate-open'); }
+    function renderEmptyMatches(){ const grid=document.getElementById('petGrid'); if(grid) grid.innerHTML='<div class="panel" style="grid-column:1/-1;text-align:center;color:var(--muted);padding:46px 20px">完成「我的飼養輪廓」後，按下「計算配對結果」，這裡才會出現匹配寵物。</div>'; const count=document.getElementById('matchCount'); if(count) count.textContent='0'; }
+    function readinessMessages(profile){ const rows=[]; if(profile.permission!=='yes') rows.push(profile.permission==='no'?'住宅不允許飼養寵物':'住宅飼養許可尚未確認'); if(!['yes','alone'].includes(profile.consent)) rows.push(profile.consent==='no'?'同住者有人不同意':'同住者同意情況尚未確認'); if(!['stable','planned'].includes(profile.move)) rows.push('未來居住變動安排尚未確認'); if(profile.emergency!=='yes') rows.push('緊急醫療支付方案尚未確認'); if(profile.prep!=='yes') rows.push('長期照護安排尚未確認'); if(!['yes','no'].includes(profile.kids)||!['none','dog','cat','both','other'].includes(profile.pets)) rows.push('家庭成員或現有動物尚未確認'); [['absence','離家時間'],['active','活動時間'],['budget','預算'],['experience','飼養經驗'],['special','特殊照護能力'],['shy','慢熟接受度']].forEach(([k,label])=>{if(profile[k]==null||profile[k]==='unknown') rows.push(`${label}尚未確認`);}); return rows; }
+    function v3Details(p, profile){
+      const criteria=[]; const add=(title,group,state,why,w=10)=>criteria.push({title,group,state,why,w});
+      const kind=petKind(p); if(profile.kind&&profile.kind!=='both') add('物種偏好','偏好',kind===profile.kind?'match':'mismatch',`偏好 ${profile.kind}；動物 ${kind||'未知'}`);
+      if(profile.size&&profile.size!=='any') add('體型偏好','偏好',p.sizeCode===profile.size?'match':'mismatch',`偏好 ${profile.size}；動物 ${p.sizeCode||'未知'}`);
+      if(profile.age&&profile.age!=='any') add('年齡偏好','偏好',p.ageCode===profile.age?'match':'mismatch',`偏好 ${profile.age}；動物 ${p.ageCode||'未知'}`);
+      if(profile.energy&&profile.energy!=='any') { const e=p.energy==='高'?'high':p.energy==='低'?'low':'mid'; add('活動量偏好','偏好',e===profile.energy?'match':'mismatch',`偏好 ${profile.energy}；動物 ${e}`); }
+      const features=p.features||{}; const knownCare=(k,title,w)=>{const f=features[k]; if(f) add(title,'照護',f.value===true||f.value==='match'?'match':f.value===false?'mismatch':'unknown',f.evidence||'結構化資料',w); else add(title,'照護','unknown',`動物資料尚未提供可驗證的${title}證據`,w);};
+      [['alone','可獨處時數上限',20],['active','每日活動需求（分鐘）',15],['budget','每月照護費用（元）',15]].forEach(([k,title,w])=>knownCare(k,title,w));
+      knownCare('special','特殊照護需求',20); knownCare('shy','膽小／慢熟',10);
+      const care=criteria.filter(c=>c.group==='照護'), known=care.filter(c=>c.state!=='unknown'), matched=known.filter(c=>c.state==='match');
+      const coverage=care.length?Math.round(known.length/care.length*100):0; const lower=care.length?Math.round(matched.length/care.length*100):0; const upper=care.length?Math.round((matched.length+care.length-known.length)/care.length*100):100;
+      const pref=criteria.filter(c=>c.group==='偏好'), prefKnown=pref.filter(c=>c.state!=='unknown'), prefScore=prefKnown.length?Math.round(prefKnown.filter(c=>c.state==='match').length/prefKnown.length*100):null;
+      const status=profile.permission==='no'||profile.consent==='no'?'paused':lower===100&&coverage>=60?'explore':'insufficient';
+      return {criteria,care:{lower,upper,coverage},pref:{score:prefScore},status};
+    }
+    function renderMatchingCards(result){ const grid=document.getElementById('petGrid'); if(!grid) return; const kindFilter=document.getElementById('matchKindFilter')?.value||'all'; const statusFilter=document.getElementById('matchStatusFilter')?.value||'all'; const visible=result.filter(r=>(kindFilter==='all'||petKind(r)===kindFilter)&& (statusFilter==='all'||(r.v3||v3Details(r,userProfile)).status===statusFilter)).slice(0,currentK); grid.innerHTML=visible.map((r)=>{const p=r; const d=r.v3||v3Details(p,userProfile); const kind=petKind(p)||'未知'; const age=petAgeLabel(p.ageCode||p.age); const gender=p.animal_sex==='M'?'公':p.animal_sex==='F'?'母':'未知'; const size=p.sizeCode==='SMALL'?'小型':p.sizeCode==='BIG'?'大型':p.sizeCode==='MEDIUM'?'中型':'未知'; const statusText={explore:'可進一步了解',review:'飼主準備待確認',conflict:'已知照護條件衝突',paused:'暫緩配對'}[d.status]||'尚未配對'; return `<article class="pet-card"><div class="pet-photo ${p.photo||'photo-1'} ${p.imageUrl?'has-image':''}" ${p.imageUrl?`style="background-image:url('${p.imageUrl}')"`:''}><span class="emoji">${p.emoji}</span><span class="score">${statusText}</span><button class="heart" onclick='event.stopPropagation();toggleHeart(this,${JSON.stringify(String(p.id))})'>${favoriteIds.has(String(p.id))?'♥':'♡'}</button></div><div class="pet-body"><div class="pet-title"><div><h3>${p.animal_subid||p.name}</h3><small>${kind}｜${age}</small></div></div><div class="pet-card-facts"><span class="pet-card-fact">${size}</span><span class="pet-card-fact">${p.animal_colour||'未知'}</span><span class="pet-card-fact">${gender}</span></div><p class="match-card-meta">偏好已知分數 ${d.pref.score===null?'未知':d.pref.score}</p><div class="match-actions"><button class="btn-ghost" onclick='event.stopPropagation();openPetInfo(${JSON.stringify(String(p.id))},"matches")'>基本資訊</button><button class="btn-primary" onclick='event.stopPropagation();openMatchEvidence(${JSON.stringify(String(p.id))})'>查看依據</button></div></div></article>`;}).join('')||'<div class="panel" style="grid-column:1/-1;text-align:center;color:var(--muted);padding:32px">沒有符合篩選條件的資料。</div>'; }
+    function generateMatches(notify=true){
+      const profile = v3ReadOwner(); userProfile = profile;
+      const ranked = adminPets.map(p=>({...p, score:calculateMatchScore(p, profile)})).sort((a,b)=>b.score-a.score);
+      const result = ranked.filter(p=>p.score>=0).slice(0, currentK);
+      matchReady = true;
+      lastMatchResult = result.map(p=>({...p,v3:v3Details(p,profile)}));
+      renderMatchingCards(lastMatchResult);
+      document.getElementById('matchCount').textContent = result.length;
+      const readiness=readinessMessages(profile); const answerKeys=Object.keys(profile); const answered=answerKeys.filter(k=>profile[k]!==null&&profile[k]!=='').length; document.getElementById('answerRatio').textContent=`${Math.round(answered/answerKeys.length*100)}%`; document.getElementById('matchReadiness').textContent=readiness.length?'飼主準備度：待確認':'飼主準備度：目前沒有已知阻礙'; document.getElementById('matchSummary').innerHTML=(readiness.length?readiness.map(x=>`<p>• ${x}</p>`).join(''):'已完成飼主問卷，已產生個人化排序。')+`<p>瀏覽 ${adminPets.filter(p=>['貓','狗'].includes(petKind(p))).length} 筆狗貓資料；目前顯示前 ${result.length} 筆。</p>`;
+      if(notify) showToast(`已依照你的生活輪廓重新排序 ${result.length} 筆寵物`);
+      return result;
+    }
+    function setK(k){ currentK=k; document.querySelectorAll('.k-control button').forEach(b=>b.classList.toggle('selected',b.textContent.trim()===String(k))); if(matchReady) generateMatches(); }
+    const labels = {home:'首頁', 'pet-overview':'寵物總覽', favorites:'已收藏', profile:'我的飼養輪廓', matches:'探索相遇', scenario:'情境互動', report:'我的報表', 'pet-detail':'寵物資料', admin:'管理員後台'};
+    function renderSavedReports(){ const grid=document.getElementById('savedReportsGrid'), empty=document.getElementById('savedReportsEmpty'); if(!grid) return; grid.innerHTML=savedReports.map((r,i)=>{const pet=adminPets.find(p=>String(p.animal_subid)===String(r.session?.pet_id)); const photo=pet?.imageUrl?`style="background-image:url('${pet.imageUrl}')"`:''; return `<article class="pet-card" role="button" tabindex="0" onclick="openSavedReport(${i})"><div class="pet-photo photo-1 ${pet?.imageUrl?'has-image':''}" ${photo}><span class="emoji">${pet?.imageUrl?'':(r.pet_kind==='貓'?'🐈':'🐕')}</span><span class="score">${r.evaluation?.readiness?.score??'—'} 分</span></div><div class="pet-body"><div class="pet-title"><div><h3>${r.pet_name||'未命名寵物'}</h3><small>情境互動報表</small></div><button class="icon-btn" title="刪除報表" onclick="event.stopPropagation();deleteSavedReport(${i})">×</button></div><div class="pet-card-facts"><span class="pet-card-fact">${r.evaluation?.readiness?.level||'待確認'}</span><span class="pet-card-fact">${new Date(r.saved_at||Date.now()).toLocaleDateString('zh-TW')}</span></div></div></article>`;}).join(''); if(empty) empty.style.display=savedReports.length?'none':'block'; const nav=document.getElementById('reportNav'); if(nav) nav.style.display=(currentRole==='admin'||!savedReports.length)?'none':''; }
+    function saveCurrentReport(){ const r=window.Scenario?.result; if(!r){ showToast('請先完成情境互動，再儲存報表'); return; } const copy=JSON.parse(JSON.stringify(r)); copy.pet_name=window.Scenario?.pet?.name||copy.pet_name||'這位新朋友'; copy.pet_kind=window.Scenario?.pet?.basic?.species||'狗'; copy.saved_at=new Date().toISOString(); savedReports=[copy,...savedReports.filter(x=>x.session?.pet_id!==copy.session?.pet_id)]; localStorage.setItem('encounterReports',JSON.stringify(savedReports)); const detail=document.getElementById('reportDetail'); if(detail) detail.hidden=false; renderSavedReports(); showToast('報表已儲存到我的報表'); }
+    function deleteSavedReport(index){ if(!savedReports[index]) return; savedReports.splice(index,1); localStorage.setItem('encounterReports',JSON.stringify(savedReports)); renderSavedReports(); const detail=document.getElementById('reportDetail'); if(detail) detail.hidden=true; showToast('報表已刪除'); }
+    function openSavedReport(index){ const r=savedReports[index]; if(!r) return; const detail=document.getElementById('reportDetail'); if(detail) detail.hidden=false; if(window.openScenarioReport) window.openScenarioReport(r); go('report'); showToast(`已開啟 ${r.pet_name||'寵物'} 的報表`); }
+    function go(view){ document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===view)); document.querySelectorAll('.nav-item').forEach(n=>n.classList.toggle('active',n.dataset.view===view)); document.getElementById('crumb').textContent=labels[view] || '首頁'; if(view==='profile') v3StepTo(0); if(view==='matches'&&!matchReady) renderEmptyMatches(); if(view==='scenario'||view==='favorites') renderFavorites(); if(view==='report') renderSavedReports(); window.scrollTo({top:0,behavior:'smooth'}); }
+    document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.go)));
+    document.querySelectorAll('.nav-item').forEach(b=>b.addEventListener('click',()=>go(b.dataset.view)));
+    document.querySelectorAll('.option').forEach(b=>b.addEventListener('click',()=>b.classList.toggle('selected')));
+    v3BuildQuestions(); v3StepTo(0);
+    document.getElementById('v3Prev').addEventListener('click',()=>v3StepTo(v3Step-1));
+    document.getElementById('v3Next').addEventListener('click',()=>{ if(v3Step<V3_Q.length-1) v3StepTo(v3Step+1); else { generateMatches(); go('matches'); } });
+    document.getElementById('v3Clear').addEventListener('click',()=>{ document.querySelectorAll('#v3Questions input,#v3Questions select').forEach(el=>el.value=''); v3StepTo(0); showToast('已清除飼主問卷'); });
+    function renderFavorites(){ const grid=document.getElementById('favoritesGrid'); const empty=document.getElementById('favoritesEmpty'); if(!grid||typeof adminPets==='undefined') return; const saved=adminPets.filter(p=>favoriteIds.has(String(p.id))); renderPetGrid(saved,grid); if(empty) empty.style.display=saved.length?'none':'block'; }
+    function matchEvidence(p){ const d=p.v3||v3Details(p,userProfile||{}); return d.criteria.map(c=>`${c.title}｜${c.group}｜${c.state==='match'?'符合':c.state==='mismatch'?'不符':'未知'}｜${c.why}`); }
+    function structuredFeatureTable(p){ const defs=[['social','親人'],['quiet','安靜'],['dog','親狗'],['cat','親貓'],['kids','適合孩童'],['shy','膽小／慢熟'],['stable','性格穩定'],['energy','活動量'],['alone','可獨處時數上限'],['active','每日活動需求（分鐘）'],['experience','需要有經驗飼主'],['special','有特殊照護需求'],['cost','每月照護費用（元）']]; const f=p.features||{}; const value=e=>e?e.value===true?'是':e.value===false?'否':e.value:'未知'; return `<h3 style="margin-top:22px">結構化特徵與證據</h3><div class="tablewrap"><table class="json-table"><thead><tr><th>特徵</th><th>值</th><th>依據</th></tr></thead><tbody>${defs.map(([k,label])=>{const e=f[k]; return `<tr><td>${label}</td><td>${value(e)}</td><td>${e?`${e.source||'人工補登'}：${e.evidence||'—'}`:'—'}</td></tr>`;}).join('')}</tbody></table></div>`; }
+    function openMatchEvidence(id){ detailReturnView='matches'; const p=adminPets.find(item=>String(item.id)===String(id)); if(!p) return; const r=lastMatchResult.find(item=>String(item.id)===String(id))||p; const d=r.v3||v3Details(p,userProfile||{}); const statusText={explore:'可進一步了解',review:'飼主準備待確認',conflict:'已知照護條件衝突',paused:'暫緩配對'}[d.status]||'待確認'; const rows=d.criteria.map(c=>`<tr><td>${c.title}</td><td>${c.group}</td><td>${c.w}</td><td>${c.state==='match'?'符合':c.state==='mismatch'?'不符':'未知'}</td><td>${c.why}</td></tr>`).join(''); document.getElementById('petDetailBody').innerHTML=`<div class="pet-detail-layout"><div class="pet-detail-photo ${p.imageUrl?'has-image':''}" ${p.imageUrl?`style="background-image:url('${p.imageUrl}')"`:''}><span class="emoji">${p.emoji}</span></div><div class="pet-detail-info"><h2>${p.animal_subid||p.name}</h2><p class="pet-detail-subtitle">探索配對依據</p><div class="pet-detail-note">偏好已知分數：${d.pref.score===null?'未知':d.pref.score}</div>${structuredFeatureTable(p)}<h3 style="margin-top:22px">配對計算明細</h3><p class="pet-detail-note" style="margin:10px 0 14px;background:#edf5ed;color:#4d6657"><b>Matching V3 配對分數：${r.score ?? '—'} 分</b></p><div class="tablewrap"><table class="json-table"><thead><tr><th>條件</th><th>類別</th><th>權重</th><th>結果</th><th>依據</th></tr></thead><tbody>${rows}</tbody></table></div><div class="pet-detail-actions"><button class="btn-ghost" onclick='openPetInfo(${JSON.stringify(String(p.id))},"matches")'>基本資訊</button><button class="btn-primary" onclick='startScenarioForPet(${JSON.stringify(String(p.id))})'>開始情境互動 →</button></div></div></div>`; go('pet-detail'); }
+    function startScenarioForPet(id){ const p=adminPets.find(item=>String(item.id)===String(id)); if(!p) return; const full={pet_id:p.animal_subid||String(p.id),name:p.name,basic:{species:petKind(p),breed:p.animal_Variety||'',sex:p.animal_sex==='M'?'公':p.animal_sex==='F'?'母':'未知',bodytype:p.sizeCode||'',colour:p.animal_colour||'',neutered:p.animal_sterilization==='Y'?'已結紮':'未知',vaccination:p.animal_bacterin==='T'?'已施打':'未知'},history:{estimated_age:p.ageCode||p.age,prior_surrender:false},traits:{personality:{energy:p.energy||'中'},with_people:'',with_animals:'',problem_behaviors:[],health:[]},animal_remark:p.rawRemark||''}; if(window.Scenario?.setInput) window.Scenario.setInput(userProfile||{},full); go('scenario'); }
+    function openPetInfo(id,from){ detailReturnView=from||'pet-overview'; const p=adminPets.find(item=>String(item.id)===String(id)); if(!p) return; const r=lastMatchResult.find(item=>String(item.id)===String(id)); const gender=p.animal_sex==='M'?'公':p.animal_sex==='F'?'母':'待確認'; const remark=String(p.rawRemark||p.desc||'').replace(/\n?\[AI_SUPPLEMENTAL\][\s\S]*$/,'').trim()||'目前沒有補充備註。'; const img=p.imageUrl?`style="background-image:url('${p.imageUrl}')"`:''; document.getElementById('petDetailBody').innerHTML=`<div class="pet-detail-layout"><div class="pet-detail-photo ${p.imageUrl?'has-image':''}" ${img}><span class="emoji">${p.emoji}</span></div><div class="pet-detail-info"><h2>${p.name||'未命名'}</h2><p class="pet-detail-subtitle">${p.kindCode||p.animalType||'動物'}・${p.animal_Variety||'品種待補'}</p><div class="pet-detail-facts"><div class="pet-detail-fact"><small>性別</small><strong>${gender}</strong></div><div class="pet-detail-fact"><small>年齡</small><strong>${petAgeLabel(p.ageCode||p.age)}</strong></div><div class="pet-detail-fact"><small>毛色</small><strong>${p.animal_colour||'待確認'}</strong></div><div class="pet-detail-fact"><small>體型</small><strong>${petSizeLabel(p.sizeCode)}</strong></div><div class="pet-detail-fact"><small>結紮</small><strong>${p.animal_sterilization==='Y'?'已結紮':p.animal_sterilization==='N'?'未結紮':'待確認'}</strong></div><div class="pet-detail-fact"><small>疫苗</small><strong>${p.animal_bacterin==='T'?'已施打':p.animal_bacterin==='F'?'未施打':'待確認'}</strong></div></div><h3>備註</h3><div class="pet-detail-note">${remark}</div><div class="pet-detail-actions"><button class="btn-primary" onclick='toggleHeart(null,${JSON.stringify(String(p.id))})'>${favoriteIds.has(String(p.id))?'取消收藏':'加入收藏'}</button><button class="btn-ghost" onclick='startScenarioForPet(${JSON.stringify(String(p.id))})'>開始情境互動 →</button></div></div></div>`; go('pet-detail'); }
+    function toggleHeart(btn,id){ const key=String(id); if(favoriteIds.has(key)){ favoriteIds.delete(key); if(btn){btn.textContent='♡';btn.style.color='#b67c68';} showToast('已取消收藏'); } else { favoriteIds.add(key); if(btn){btn.textContent='♥';btn.style.color='#d76f5a';} showToast('已加入收藏'); } localStorage.setItem('encounterFavorites',JSON.stringify([...favoriteIds])); renderOverview(); renderFavorites(); if(matchReady) renderMatchingCards(lastMatchResult); if(document.getElementById('pet-detail')?.classList.contains('active')) openPetInfo(key); }
+    function openPet(name){ const p=adminPets.find(item=>item.name===name); openPetInfo(p?.id||name); }
+    function choose(btn, text){ document.querySelectorAll('.choice').forEach(c=>c.classList.remove('selected')); btn.classList.add('selected'); const f=document.getElementById('choiceFeedback'); f.style.display='block'; f.innerHTML=`<b style="color:var(--sage-dark)">AI 觀察：</b>${text} 這個選擇讓小栗感覺到你願意尊重牠的節奏。` }
+    function nextScene(){ showToast('新的情境已生成，準備進入下一幕'); setTimeout(()=>go('scenario'),450); }
+    let storedPets = null; try { storedPets = JSON.parse(localStorage.getItem('encounterPets') || 'null'); } catch(e) { storedPets = null; }
+    let adminPets = storedPets?.length ? storedPets : pets.map((p, index) => ({...p, id:index + 1, status: index === 3 ? '互動中' : '可認養', energy: index === 2 ? '高' : index === 3 ? '低' : '中'}));
+    let editingPetId = null;
+    function renderAdminList(){
+      const query = (document.getElementById('adminSearch')?.value || '').trim().toLowerCase();
+      const list = document.getElementById('adminPetList');
+      const filtered = adminPets.filter(p => `${p.name}${p.desc}${p.chips.join('')}`.toLowerCase().includes(query));
+      list.innerHTML = filtered.length ? filtered.map(p => `<div class="admin-pet ${editingPetId===p.id?'selected':''}">
+        <button class="admin-pet-avatar" onclick='editPet(${JSON.stringify(p.id)})'>${p.emoji}</button><div class="admin-pet-info" onclick='editPet(${JSON.stringify(p.id)})'><strong>${p.name} <span style="font-size:10px;color:#9a6f54">${p.type}</span></strong><small>${p.desc || '尚未補充個性描述'}</small></div><span class="admin-status">${p.status}</span><div class="admin-actions"><button class="icon-btn" title="編輯" onclick='editPet(${JSON.stringify(p.id)})'>✎</button><button class="icon-btn" title="刪除" onclick='deletePet(${JSON.stringify(p.id)})'>×</button></div></div>`).join('') : '<div class="admin-empty">找不到資料<br>可以按右上角「新增寵物」建立一筆資料。</div>';
+    }
+    function formValue(id){ return document.getElementById(id).value.trim(); }
+    function todayISO(){ const d=new Date(); const pad=n=>String(n).padStart(2,'0'); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; }
+    function readSupplementalFields(){
+      const boolValue=id=>{ const v=document.getElementById(id)?.value; return v===''?null:v==='true'; };
+      return { personality:{ energy:formValue('suppEnergy')||null, affection:formValue('suppAffection')||null, clingy:boolValue('suppClingy'), docile:boolValue('suppDocile') }, behavior_with_people:formValue('suppPeople')||'', behavior_with_animals:formValue('suppAnimals')||'', problem_behaviors:formValue('suppProblems').split(',').map(s=>s.trim()).filter(Boolean), resource_guarding:boolValue('suppGuarding'), health:formValue('suppHealth')||null, shelter_supplement:{health:formValue('suppHealth')||'待填', kids:formValue('suppKids')||'待填'} };
+    }
+    function supplementalToRemark(base){ const s=readSupplementalFields(); const clean=String(base||'').replace(/\n?\[AI_SUPPLEMENTAL\][\s\S]*$/,'').trim(); return `${clean}${clean?'\n\n':''}[AI_SUPPLEMENTAL]\n${JSON.stringify(s,null,2)}`; }
+    function parseSupplementalFromRemark(raw){
+      let s={}; const m=String(raw||'').match(/\[AI_SUPPLEMENTAL\]\s*([\s\S]*)$/); if(m){ try{s=JSON.parse(m[1]);}catch(e){} }
+      const p=s.personality||{}; const set=(id,v)=>{ const el=document.getElementById(id); if(el) el.value=v==null?'':String(v); };
+      set('suppEnergy',p.energy); set('suppAffection',p.affection); set('suppClingy',p.clingy); set('suppDocile',p.docile); set('suppPeople',s.behavior_with_people); set('suppAnimals',s.behavior_with_animals); set('suppGuarding',s.resource_guarding); set('suppHealth',s.health||s.shelter_supplement?.health); set('suppKids',s.shelter_supplement?.kids); set('suppProblems',(s.problem_behaviors||[]).join(', '));
+    }
+    function setForm(p){
+      document.getElementById('petSubid').value = p?.animal_subid || '';
+      document.getElementById('petType').value = p?.kindCode || '狗';
+      document.getElementById('animalVariety').value = p?.animal_Variety || '';
+      document.getElementById('animalSex').value = p?.animal_sex || '';
+      document.getElementById('animalBodytype').value = p?.sizeCode || 'MEDIUM';
+      document.getElementById('animalColour').value = p?.animal_colour || '';
+      document.getElementById('petAge').value = petAgeLabel(p?.ageCode || '');
+      document.getElementById('animalSterilization').value = p?.animal_sterilization || '';
+      document.getElementById('animalBacterin').value = p?.animal_bacterin || '';
+      document.getElementById('animalOpendate').value = p?.animal_opendate || '';
+      document.getElementById('animalCreatetime').value = p?.animal_createtime ? String(p.animal_createtime).slice(0,10) : todayISO();
+      document.getElementById('shelterName').value = p?.shelter_name || '';
+      document.getElementById('shelterTel').value = p?.shelter_tel || '';
+      document.getElementById('albumFile').value = p?.album_file || '';
+      document.getElementById('animalFoundplace').value = p?.animal_foundplace || '';
+      document.getElementById('shelterAddress').value = p?.shelter_address || '';
+      const baseRemark=String(p?.rawRemark || p?.desc || '').replace(/\n?\[AI_SUPPLEMENTAL\][\s\S]*$/,'').trim();
+      parseSupplementalFromRemark(p?.rawRemark || '');
+      if(!document.getElementById('suppProblems').value) document.getElementById('suppProblems').value=baseRemark;
+      document.getElementById('petImage').value = '';
+    }
+    function newPet(){ editingPetId = null; document.getElementById('adminFormTitle').textContent='新增寵物資料'; document.getElementById('adminFormHint').textContent='儲存後會直接寫入 JSON 與圖片資料'; setForm(null); document.getElementById('adminEditor').style.display='block'; renderAdminList(); document.getElementById('adminEditor').scrollIntoView({behavior:'smooth',block:'start'}); }
+    function editPet(id){ const p=adminPets.find(item=>item.id===id); if(!p) return; editingPetId=id; document.getElementById('adminFormTitle').textContent=`編輯 ${p.name} 的資料`; document.getElementById('adminFormHint').textContent='儲存後會直接更新 JSON 與圖片資料'; setForm(p); document.getElementById('adminEditor').style.display='block'; renderAdminList(); document.getElementById('adminEditor').scrollIntoView({behavior:'smooth',block:'start'}); }
+    function closeAdminEditor(){ document.getElementById('adminEditor').style.display='none'; editingPetId=null; renderAdminList(); }
+    function deletePetLocal(id){ const p=adminPets.find(item=>item.id===id); if(!p) return; if(!confirm(`確定要刪除「${p.name}」的資料嗎？`)) return; adminPets=adminPets.filter(item=>item.id!==id); localStorage.setItem('encounterPets',JSON.stringify(adminPets)); if(editingPetId===id) closeAdminEditor(); renderAdminList(); renderPetGrid(adminPets); renderOverview(); showToast(`已刪除 ${p.name} 的資料`); }
+    function savePetLocal(){ const subid=formValue('petSubid'); if(!subid){ showToast('請先填寫 animal_subid'); return; } const remark=supplementalToRemark(formValue('suppProblems')); const payload={id:subid,animal_subid:subid,name:subid,type:`${document.getElementById('petType').value}｜${document.getElementById('petAge').value}`,animalType:document.getElementById('petType').value,kindCode:document.getElementById('petType').value,ageCode:document.getElementById('petAge').value,desc:remark,chips:[document.getElementById('animalColour').value].filter(Boolean),note:document.getElementById('shelterName').value,rawRemark:remark,animal_createtime:document.getElementById('animalCreatetime').value||todayISO(),emoji:'🐾'}; if(editingPetId){ const i=adminPets.findIndex(p=>p.id===editingPetId); adminPets[i]={...adminPets[i],...payload}; } else adminPets.unshift(payload); localStorage.setItem('encounterPets',JSON.stringify(adminPets)); renderAdminList(); renderOverview(); closeAdminEditor(); showToast('資料已同步'); }
+    function resetPetForm(){ closeAdminEditor(); showToast('已取消編輯'); }
+    let apiAvailable = false;
+    function apiToUi(a){
+      const kind = (a.animal_kind || '動物').trim();
+      const age = (a.animal_age || '年齡待補').trim();
+      const desc = [a.animal_remark, a.shelter_name ? `目前位於${a.shelter_name}` : ''].filter(Boolean).join(' ');
+      const isCat = kind.includes('貓'); const isDog = kind.includes('狗');
+      const rawRemark=a.animal_remark||''; const features=structuredFeatures(rawRemark); const parsedEnergy=features.energy?.value;
+      return { id: a.animal_subid, animal_subid: a.animal_subid, animal_id:a.animal_id, name: a.animal_name || a.animal_subid, type: `${kind}｜${age}`, animalType: isCat ? '貓咪' : isDog ? '狗狗' : '其他', kindCode: isCat ? '貓' : isDog ? '狗' : '', sizeCode: a.animal_bodytype, ageCode: a.animal_age, age, status: a.animal_status || '可認養', emoji: isCat ? '🐈' : isDog ? '🐕' : '🐾', energy: parsedEnergy==='high'?'高':parsedEnergy==='low'?'低':parsedEnergy==='mid'?'中':(a.animal_bodytype === 'SMALL' ? '低' : a.animal_bodytype === 'LARGE' ? '高' : '中'), desc, rawRemark, features, chips: [kind, (a.animal_colour || '').trim(), a.animal_sex === 'M' ? '公' : a.animal_sex === 'F' ? '母' : '性別待補'].filter(Boolean), note: a.shelter_name || '待補充照顧資訊', score: 80, imageUrl: a.imageUrl, animal_Variety:(a.animal_Variety||'').trim(), animal_sex:a.animal_sex||'', animal_colour:a.animal_colour||'', animal_sterilization:a.animal_sterilization||'', animal_bacterin:a.animal_bacterin||'', animal_opendate:a.animal_opendate||'', animal_createtime:a.animal_createtime||'', animal_foundplace:a.animal_foundplace||'', shelter_name:a.shelter_name||'', shelter_tel:a.shelter_tel||'', shelter_address:a.shelter_address||'', album_file:a.album_file||'' };
+    }
+    async function loadAnimalsFromApi(){
+      if(location.protocol === 'file:') return;
+      try { const response = await fetch('/api/animals'); if(!response.ok) throw new Error('API unavailable'); const data = await response.json(); adminPets = data.map(apiToUi); overviewPets=[]; apiAvailable = true; renderAdminList(); shuffleOverview(); renderFavorites(); renderSavedReports(); if(matchReady) generateMatches(false); else renderEmptyMatches(); } catch(error) { apiAvailable = false; console.warn('API 尚未啟動，使用展示資料', error); }
+    }
+    function readImageAsDataUrl(file){ return new Promise((resolve,reject)=>{ if(!file) return resolve(null); const reader=new FileReader(); reader.onload=()=>resolve(reader.result); reader.onerror=reject; reader.readAsDataURL(file); }); }
+    async function savePet(){
+      if(!apiAvailable) return savePetLocal();
+      const name=formValue('petSubid'); if(!name){ showToast('請先填寫 animal_subid'); document.getElementById('petSubid').focus(); return; }
+      const current=editingPetId ? adminPets.find(p=>p.id===editingPetId) : null;
+      const subid=formValue('petSubid') || current?.animal_subid || `LOCAL-${Date.now()}`;
+      const file=document.getElementById('petImage').files[0];
+      if(!current && !file){ showToast('新增寵物時請選擇一張照片'); return; }
+      const imageData=await readImageAsDataUrl(file);
+      const body={ animal_subid:subid, animal_name:name, animal_kind:formValue('petType'), animal_Variety:formValue('animalVariety'), animal_sex:document.getElementById('animalSex').value, animal_bodytype:document.getElementById('animalBodytype').value, animal_colour:formValue('animalColour'), animal_age:document.getElementById('petAge').value, animal_sterilization:document.getElementById('animalSterilization').value, animal_bacterin:document.getElementById('animalBacterin').value, animal_foundplace:formValue('animalFoundplace'), animal_remark:supplementalToRemark(formValue('suppProblems')), animal_opendate:document.getElementById('animalOpendate').value, animal_createtime:document.getElementById('animalCreatetime').value || todayISO(), shelter_name:formValue('shelterName'), shelter_address:formValue('shelterAddress'), shelter_tel:formValue('shelterTel'), album_file:formValue('albumFile') };
+      if(imageData) body.image={data:imageData};
+      const endpoint=current ? `/api/animals/${encodeURIComponent(current.animal_subid)}` : '/api/animals';
+      const response=await fetch(endpoint,{method:current?'PUT':'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+      if(!response.ok){ const error=await response.json().catch(()=>({})); showToast(error.error || '儲存失敗，請檢查 animal_subid'); return; }
+      await loadAnimalsFromApi(); const saved=adminPets.find(p=>p.animal_subid===subid); editingPetId=saved?.id || null; closeAdminEditor(); showToast(`${name} 已同步到 JSON 與圖片資料夾`);
+    }
+    async function deletePet(id){
+      const p=adminPets.find(item=>item.id===id); if(!p) return; if(!confirm(`確定要刪除「${p.name}」的資料嗎？`)) return;
+      if(!apiAvailable) return deletePetLocal(id);
+      const response=await fetch(`/api/animals/${encodeURIComponent(p.animal_subid)}`,{method:'DELETE'}); if(!response.ok){showToast('刪除失敗');return;} await loadAnimalsFromApi(); closeAdminEditor(); showToast(`已刪除 ${p.name}，JSON 與照片已同步移除`);
+    }
+    loadAnimalsFromApi();
+
+    renderAdminList(); shuffleOverview(); renderFavorites(); renderSavedReports(); renderEmptyMatches();
+    function showToast(text){ const t=document.getElementById('toast'); t.textContent=text; t.classList.add('show'); clearTimeout(window.__toast); window.__toast=setTimeout(()=>t.classList.remove('show'),2400); }
+  </script>
+</body>
+</html>
+

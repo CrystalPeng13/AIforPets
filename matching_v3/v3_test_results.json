@@ -1,0 +1,103 @@
+{
+  "checks": [
+    {
+      "name": "後端合法逐字證據",
+      "pass": true
+    },
+    {
+      "name": "拒絕虛構引文",
+      "pass": true
+    },
+    {
+      "name": "拒絕重複",
+      "pass": true
+    },
+    {
+      "name": "拒絕布林當數字",
+      "pass": true
+    },
+    {
+      "name": "拒絕非有限數字",
+      "pass": true
+    },
+    {
+      "name": "拒絕額外欄位",
+      "pass": true
+    },
+    {
+      "name": "忽略模型思考片段",
+      "pass": true
+    },
+    {
+      "name": "截斷輸出拒絕",
+      "pass": true
+    },
+    {
+      "name": "模型輸入只含備註",
+      "pass": true
+    },
+    {
+      "name": "拒絕跨來源",
+      "pass": true
+    },
+    {
+      "name": "拒絕額外輸入",
+      "pass": true
+    },
+    {
+      "name": "無金鑰明確錯誤",
+      "pass": true
+    },
+    {
+      "name": "模擬上游結果通過後端驗證",
+      "pass": true
+    },
+    {
+      "name": "金鑰僅放HTTP header",
+      "pass": true
+    },
+    {
+      "name": "模型草稿不自動寫入",
+      "pass": true
+    },
+    {
+      "name": "未勾選不補入",
+      "pass": true
+    },
+    {
+      "name": "勾選後補入待儲存欄位",
+      "pass": true
+    },
+    {
+      "name": "觀察元資料不完整拒絕儲存",
+      "pass": true
+    },
+    {
+      "name": "人工觀察來源與日期入庫",
+      "pass": true
+    },
+    {
+      "name": "AI來源與模型留存",
+      "pass": true
+    },
+    {
+      "name": "批次上限5",
+      "pass": true
+    },
+    {
+      "name": "批次5筆完成但不更改資料",
+      "pass": true
+    },
+    {
+      "name": "批次審核介面載入",
+      "pass": true
+    },
+    {
+      "name": "429停止並保留未完成選取",
+      "pass": true
+    }
+  ],
+  "page_errors": [],
+  "live_gemini_tested": false,
+  "mock_api": true
+}
