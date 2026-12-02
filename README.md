@@ -1,6 +1,11 @@
 # 相遇｜本地前後端串接
 
-開發人員:鄧宇馨、彭逸姍、吳思聯
+
+## 開發人員 (Developers)
+
+- [鄧宇馨](https://github.com/username1)
+- [彭逸姍](https://github.com/username2)
+- [吳思聯](https://github.com/username3)
 
 ## 啟動
 
