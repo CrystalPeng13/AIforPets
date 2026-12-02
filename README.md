@@ -5,7 +5,7 @@
 
 - [鄧宇馨](https://github.com/username1)
 - [彭逸姍](https://github.com/CrystalPeng13)
-- [吳思聯](https://github.com/username3)
+- [吳思聯](https://github.com/Poopogen)
 
 ## 啟動
 
